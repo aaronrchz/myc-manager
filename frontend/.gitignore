@@ -1,4 +1,6 @@
 # Logs
+*.env
+/.env
 logs
 *.log
 npm-debug.log*
@@ -28,5 +30,3 @@ openapi.json
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-*.env
-.env
