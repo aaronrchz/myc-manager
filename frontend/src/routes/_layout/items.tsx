@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import { Search } from "lucide-react"
 import { Suspense } from "react"
 
@@ -18,6 +18,23 @@ function getItemsQueryOptions() {
 
 export const Route = createFileRoute("/_layout/items")({
   component: Items,
+   beforeLoad:({context, location}) => {
+      const user = context.auth.user
+  
+      if (!user){
+        throw redirect({
+          to:"/login",
+          search: { redirect: location.href},
+        })
+      }
+      const canAccess = user.is_superuser || user.permissions?.includes("Consultar inventario")
+      
+      if(!canAccess){
+        throw redirect ({
+          to: "/"
+        })
+      }
+    },
   head: () => ({
     meta: [
       {

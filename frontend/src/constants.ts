@@ -4,5 +4,5 @@ export const AVAILABLE_PERMISSIONS = [
   "Restock",
   "Consultar inventario",
   "Modificar inventario",
-  "Generar REportes"
+  "Generar Reportes"
 ] as const;

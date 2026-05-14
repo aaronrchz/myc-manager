@@ -13,6 +13,8 @@ import { Toaster } from "./components/ui/sonner"
 import "./index.css"
 import { routeTree } from "./routeTree.gen"
 
+import useAuth from "@/hooks/useAuth"
+
 OpenAPI.BASE = import.meta.env.VITE_API_URL
 OpenAPI.TOKEN = async () => {
   return localStorage.getItem("access_token") || ""
@@ -33,18 +35,26 @@ const queryClient = new QueryClient({
   }),
 })
 
-const router = createRouter({ routeTree })
+const router = createRouter({ routeTree, context: {
+    auth: { user: undefined! }, 
+  }, })
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router
   }
 }
 
+function InnerApp() {
+  const auth = useAuth()
+
+  return <RouterProvider router={router} context={{ auth }} />
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <InnerApp /> 
         <Toaster richColors closeButton />
       </QueryClientProvider>
     </ThemeProvider>

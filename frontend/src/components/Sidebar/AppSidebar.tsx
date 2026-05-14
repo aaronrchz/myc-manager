@@ -1,4 +1,4 @@
-import { Briefcase, Home, Users } from "lucide-react"
+import { BadgeDollarSign, Blocks, ChartNoAxesCombined, ClipboardPlus, Home, Package, Users, Warehouse } from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
@@ -13,16 +13,60 @@ import { type Item, Main } from "./Main"
 import { User } from "./User"
 
 const baseItems: Item[] = [
-  { icon: Home, title: "Dashboard", path: "/" },
-  { icon: Briefcase, title: "Items", path: "/items" },
+  { icon: Home, title: "Landing", path: "/" },
+  { 
+    icon: Blocks,
+    title: "Consulta Inventario", 
+    path: "/items", 
+    permission: "Consultar inventario" 
+  },
+  { 
+    icon: ChartNoAxesCombined ,
+    title: "Dashboard", 
+    path: "/dashboard", 
+    permission: "Monitoreo",
+  },
+  { 
+    icon: Warehouse,
+    title: "Modificar Inventario", 
+    path: "/modstock", 
+    permission: "Modificar inventario" 
+  },
+  { 
+    icon: Package, 
+    title: "Añadir Stock", 
+    path: "/restock",
+    permission: "Restock",
+  },
+  { 
+    icon: BadgeDollarSign,
+    title: "Ventas", 
+    path: "/sales",
+    permission: "Ventas"
+  },
+  { 
+    icon: ClipboardPlus, 
+    title: "Reportes", 
+    path: "/reports",
+    permission: "Generar Reportes"
+  },
 ]
 
 export function AppSidebar() {
   const { user: currentUser } = useAuth()
 
-  const items = currentUser?.is_superuser
+  const AllAvailibleItems = currentUser?.is_superuser
     ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
     : baseItems
+  
+    const finalItems = AllAvailibleItems.filter((item) => {
+      if (currentUser?.is_superuser) return true
+
+      if(!item.permission) return true
+
+      return currentUser?.permissions?.includes(item.permission)
+    })
+
 
   return (
     <Sidebar collapsible="icon">
@@ -30,7 +74,7 @@ export function AppSidebar() {
         <Logo variant="responsive" />
       </SidebarHeader>
       <SidebarContent>
-        <Main items={items} />
+        <Main items={finalItems} />
       </SidebarContent>
       <SidebarFooter>
         <SidebarAppearance />
