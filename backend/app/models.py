@@ -276,7 +276,7 @@ class Movement(MovementBase, table=True):
     product_id: uuid.UUID = Field(foreign_key="product.id")
     location_id: uuid.UUID = Field(foreign_key="location.id")
     user_id: uuid.UUID = Field(foreign_key="user.id")
-    created_at: datetime = Field(default_factory=get_datetime_utc)
+    created_at: datetime = Field(default_factory=get_datetime_utc, sa_type=DateTime(timezone=True))
 
 # sales
 class SaleBase(SQLModel):
@@ -303,7 +303,7 @@ class SalePublic(SaleCreate):
 class Sale(SaleBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     user_id: uuid.UUID = Field(foreign_key="user.id")
-    created_at: datetime = Field(default_factory=get_datetime_utc)
+    created_at: datetime = Field(default_factory=get_datetime_utc, sa_type=DateTime(timezone=True))
 
 # sales rows
 class SaleItemBase(SQLModel):
@@ -330,3 +330,23 @@ class SaleItem(SaleItemBase, table=True):
     sale_id: uuid.UUID = Field(foreign_key="sale.id", ondelete="CASCADE")
     product_id: uuid.UUID = Field(foreign_key="product.id")
     movement_id: uuid.UUID = Field(foreign_key="movement.id", ondelete="CASCADE")
+
+# intermediate table user assigned locations
+
+class UserLocationAccess(SQLModel, table=True):
+    user_id: uuid.UUID = Field(foreign_key="user.id", primary_key="True", ondelete="CASCADE")
+    location_id: uuid.UUID = Field(foreign_key="location.id", primary_key=True, ondelete="CASCADE")
+
+    assigend_at: datetime = Field(default_factory=get_datetime_utc, sa_type=DateTime(timezone=True))
+    assigned_by: uuid.UUID = Field(foreign_key="user.id")
+
+class UserLocationAccessCreate(SQLModel):
+    user_id: uuid.UUID
+    location_id: uuid.UUID
+
+class UserLocationAccessUpdate(SQLModel):
+    user_id: uuid.UUID | None = Field(default=None)
+    location_id: uuid.UUID | None = Field(None)
+
+class UserLocationAccessPublic(UserLocationAccessCreate):
+    pass

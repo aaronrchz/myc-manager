@@ -4,7 +4,18 @@ from typing import Any
 from sqlmodel import Session, select
 
 from app.core.security import get_password_hash, verify_password
-from app.models import Item, ItemCreate, User, UserCreate, UserUpdate
+from app.models import (Item,
+                        ItemCreate,
+                        User,
+                        UserCreate,
+                        UserUpdate,
+                        Location,
+                        LocationCreate,
+                        LocationUpdate,
+                        UserLocationAccessCreate,
+                        UserLocationAccess,
+                        UserLocationAccessPublic,
+                        UserLocationAccessUpdate)
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -66,3 +77,89 @@ def create_item(*, session: Session, item_in: ItemCreate, owner_id: uuid.UUID) -
     session.commit()
     session.refresh(db_item)
     return db_item
+
+def create_location(*, session: Session, location_in: LocationCreate, created_by: uuid.UUID) ->  Location:
+    db_location = Location.model_validate(location_in, update={"created_by":created_by})
+    session.add(db_location)
+    session.commit()
+    session.refresh(db_location)
+    return db_location
+
+def update_location(*, session: Session, db_location: Location, location_in: LocationUpdate )-> Location:
+    update_dict = location_in.model_dump(exclude_unset=True)
+    update_dict.pop("created_by")
+    db_location.sqlmodel_update(update_dict)
+
+    session.add(db_location)
+    session.commit()
+    session.refresh(db_location)
+
+    return db_location
+
+def delete_location(*, session: Session, db_location: Location) -> None:
+    session.delete(db_location)
+
+    session.commit()
+
+def get_locations(*, session: Session, skip: int = 0, limit: int = 100)  -> list[Location] :
+    statement = select(Location).offset(skip).limit(limit)
+
+    result = session.exec(statement).all()
+
+    return result
+def get_location_by_name(*, session: Session, name: str) -> Location | None:
+    statement = select(Location).where(Location.name == name)
+
+    result = session.exec(statement).first()
+
+    return result
+
+def get_user_location_access(*, session: Session, skip=0, limit = 100) -> list[UserLocationAccess] :
+    statement = select(UserLocationAccess).offset(skip).limit(limit)
+
+    result = session.exec(statement).all()
+
+    return result
+
+def create_user_location_access(*, session: Session, access_in: UserLocationAccessCreate, assigned_by: uuid.UUID) -> UserLocationAccess :
+    db_user_access_location = UserLocationAccess.model_validate(access_in, update={"assigned_by": assigned_by})
+
+    session.add(db_user_access_location)
+    session.commit()
+    session.refresh(db_user_access_location)
+
+    return db_user_access_location
+
+def update_user_location_access(*, session: Session, db_access: UserLocationAccess, access_in: UserLocationAccessUpdate) -> UserLocationAccess :
+    update_dict = access_in.model_dump(exclude_unset=True)
+
+    update_dict.pop("assigned_by")
+    db_access.sqlmodel_update(update_dict)
+
+    session.add(db_access)
+    session.commit()
+    session.refresh(db_access)
+
+    return db_access
+
+def delete_user_access_location(*, session: Session, db_accsess: UserLocationAccess) -> None :
+    session.delete(db_accsess)
+
+    session.commit()
+
+
+def get_loation_access_by_user(*, session: Session, user_id: uuid.UUID) -> list[UserLocationAccess] :
+    statement = select(UserLocationAccess).where(user_id)
+
+    result = session.exec(statement).all()
+
+    return result
+
+def get_user_accesible_locations(*, session: Session, user_id: uuid.UUID) -> list[Location] :
+    access_statement = (select(Location)
+                        .join(UserLocationAccess,  Location.id == UserLocationAccess.location_id)
+                        .where(UserLocationAccess.user_id == user_id))
+    
+    locations = session.exec(access_statement).all()
+    
+    return locations
