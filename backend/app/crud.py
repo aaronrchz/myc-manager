@@ -107,6 +107,12 @@ def get_locations(*, session: Session, skip: int = 0, limit: int = 100)  -> list
     result = session.exec(statement).all()
 
     return result
+
+def get_location(*, session:Session, id: uuid.UUID) -> Location | None:
+    location = session.get(Location, id)
+
+    return location
+
 def get_location_by_name(*, session: Session, name: str) -> Location | None:
     statement = select(Location).where(Location.name == name)
 
@@ -120,6 +126,10 @@ def get_user_location_access(*, session: Session, skip=0, limit = 100) -> list[U
     result = session.exec(statement).all()
 
     return result
+
+def get_specific_user_location_access(*, session: Session, user_id: uuid.UUID, location_id: uuid.UUID) -> UserLocationAccess | None:
+    access = session.get(UserLocationAccess, (user_id, location_id))
+    return access
 
 def create_user_location_access(*, session: Session, access_in: UserLocationAccessCreate, assigned_by: uuid.UUID) -> UserLocationAccess :
     db_user_access_location = UserLocationAccess.model_validate(access_in, update={"assigned_by": assigned_by})
