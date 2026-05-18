@@ -174,7 +174,6 @@ class LocationCreate(LocationBase):
     pass
 
 class LocationUpdate(SQLModel):
-    created_by: uuid.UUID
     name: str | None = Field(default= None)
     addr: str | None = Field(default=None)
 
