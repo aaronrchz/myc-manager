@@ -171,7 +171,7 @@ class LocationBase(SQLModel):
     addr: str
 
 class LocationCreate(LocationBase):
-    created_by: uuid.UUID
+    pass
 
 class LocationUpdate(SQLModel):
     created_by: uuid.UUID
@@ -196,10 +196,9 @@ class ProductBase(SQLModel):
     minimum_stock: Decimal = Field(max_digits=10, decimal_places=2)
 
 class ProductCreate(ProductBase):
-    user_id: uuid.UUID
+    pass
 
 class ProductUpdate(SQLModel):
-    user_id: uuid.UUID
     name: str | None=  Field( default=None ,min_length=8, max_length=128, index=True)
     barcode: str | None = Field(default=None, max_length=43)
     brand: str | None = Field(default= None)
@@ -226,12 +225,10 @@ class InventoryBase(SQLModel):
 class InventoryCreate(InventoryBase):
     product_id: uuid.UUID
     location_id: uuid.UUID
-    created_by: uuid.UUID
 
 class InventoryUpdate(SQLModel):
     product_id: uuid.UUID
     location_id: uuid.UUID
-    created_by: uuid.UUID
     quantity: Decimal |  None = Field(default=None,max_digits=10, decimal_places=2)
     lot: str | None = Field(default=None)
 
@@ -254,13 +251,11 @@ class MovementBase(SQLModel):
 class MovementCreate(MovementBase):
     product_id: uuid.UUID
     location_id:uuid.UUID
-    user_id: uuid.UUID
 
 class MovementUpdate(SQLModel):
     id: uuid.UUID
     product_id: uuid.UUID | None = Field(default=None)
     location_id:uuid.UUID | None = Field(default=None)
-    user_id: uuid.UUID
     quantity: Decimal | None = Field(default=None, max_digits=10, decimal_places=2)
     invoice: str | None = Field(default=None)
     movement_type: MovementType | None = Field(default=None)
@@ -286,11 +281,10 @@ class SaleBase(SQLModel):
     total: Decimal = Field(max_digits=10, decimal_places=2)
 
 class SaleCreate(SaleBase):
-    user_id: uuid.UUID
+    pass
 
 class SaleUpdate(SQLModel):
     id: uuid.UUID
-    user_id: uuid.UUID
     subtotal: Decimal | None = Field(default= None,max_digits=10, decimal_places=2)
     iva: Decimal | None = Field(default=None,max_digits=10, decimal_places=2)
     payment_type: PaymentType | None =  Field(default=None)
@@ -313,13 +307,11 @@ class SaleItemCreate(SaleItemBase):
     sale_id: uuid.UUID
     product_id: uuid.UUID
     movement_id:  uuid.UUID
-    user_id: uuid.UUID
 
 class SaleItemUpdate(SQLModel):
     sale_id: uuid.UUID 
     product_id: uuid.UUID | None = Field(default=None)
     movement_id:  uuid.UUID  | None = Field(default=None)
-    user_id: uuid.UUID
     unit_price_at_sale: Decimal | None= Field(default=None, max_digits=10, decimal_places=2)
 
 class SaleItemPublic(SaleItemCreate):

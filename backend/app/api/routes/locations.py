@@ -31,7 +31,7 @@ def read_locatios(
     """
 
     try:
-        location = get_locations(session, skip, limit)
+        location = get_locations(session=session, skip=skip, limit=limit)
         return location
     except Exception as e:
         logger.error(f'Error while fetching locations: {e}')
@@ -45,7 +45,7 @@ def read_accsesible_locations(
     Retrive accesible location by the user
     """
     try:
-        locations = get_user_accesible_locations(session, current_user.id)
+        locations = get_user_accesible_locations({session, current_user.id})
         return locations
     except Exception as e:
         logger.error(f'Error while fetching own locations: {e}')
