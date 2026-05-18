@@ -334,7 +334,7 @@ class SaleItem(SaleItemBase, table=True):
 # intermediate table user assigned locations
 
 class UserLocationAccess(SQLModel, table=True):
-    user_id: uuid.UUID = Field(foreign_key="user.id", primary_key="True", ondelete="CASCADE")
+    user_id: uuid.UUID = Field(foreign_key="user.id", primary_key=True, ondelete="CASCADE")
     location_id: uuid.UUID = Field(foreign_key="location.id", primary_key=True, ondelete="CASCADE")
 
     assigend_at: datetime = Field(default_factory=get_datetime_utc, sa_type=DateTime(timezone=True))

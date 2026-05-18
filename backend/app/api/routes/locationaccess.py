@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, HTTPException, status, Depends
 
 from app.api.deps import (CurrentUser,
+                          CurrentSuperUser,
                           SessionDep,
                           get_current_active_superuser)
 from app.models import (Message,
@@ -22,9 +23,9 @@ logger = logging.getLogger(__name__)
 @router.get(path="/", response_model=list[UserLocationAccess])
 def fetch_all_user_access_locations(
     session: SessionDep,
+    _ : CurrentSuperUser,
     skip: int = 0,
     limit: int = 100,
-    _: CurrentUser = Depends(get_current_active_superuser)
 ) -> Any:
     """
      Fetch all users location access 
@@ -41,7 +42,7 @@ def fetch_all_user_access_locations(
 def give_user_location_access(
     session: SessionDep,
     user_location_access_in: UserLocationAccessCreate,
-    current_user: CurrentUser = Depends(get_current_active_superuser)
+    current_user: CurrentSuperUser
 ) -> Any: 
     """
     Give a user location access
@@ -61,7 +62,7 @@ def revoke_user_location_access(
     session: SessionDep,
     user_id: uuid.UUID,
     location_id: uuid.UUID,
-    _: CurrentUser = Depends(get_current_active_superuser)
+    _: CurrentSuperUser
 ) -> Any:
     """
     Revoke user access location

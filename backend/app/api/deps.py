@@ -56,6 +56,8 @@ def get_current_active_superuser(current_user: CurrentUser) -> User:
         )
     return current_user
 
+CurrentSuperUser = Annotated[User, Depends(get_current_active_superuser)]
+
 
 def check_permissions(requiered_permission: str):
     def permission_checker(current_user: User = Depends(get_current_user)):

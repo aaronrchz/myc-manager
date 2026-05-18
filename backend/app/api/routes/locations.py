@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, HTTPException, status, Depends
 
 from app.api.deps import (CurrentUser,
+                          CurrentSuperUser,
                           SessionDep,
                           get_current_active_superuser)
 from app.models import Location, LocationCreate, LocationUpdate, Message
@@ -22,8 +23,9 @@ logger = logging.getLogger(__name__)
 @router.get("/", response_model=list[Location])
 def read_locatios(
     session: SessionDep,
-    skip: int=0, limit = 100,
-    _: CurrentUser = Depends(get_current_active_superuser)) -> Any :
+    _:CurrentSuperUser,
+    skip: int=0, limit: int = 100,
+    ) -> Any :
     """"
     Retrive all existing locations (super user only)
     """
@@ -53,7 +55,7 @@ def read_accsesible_locations(
 def create_location_endpoint(
     session:SessionDep,
     location_in: LocationCreate,
-    current_user: CurrentUser = Depends(get_current_active_superuser),
+    current_user: CurrentSuperUser,
     ) -> Any:
     """
     Create New Location
@@ -72,7 +74,7 @@ def update_location_endpoint(
     session:SessionDep,
     location_in: LocationUpdate,
     id:uuid.UUID,
-    _: CurrentUser = Depends(get_current_active_superuser)
+    _ : CurrentSuperUser
 ) -> Any:
     """
     Update Existing Location
@@ -98,7 +100,7 @@ def update_location_endpoint(
 def delete_location_endpoint(
     session:SessionDep,
     id: uuid.UUID,
-    _: CurrentUser = Depends(get_current_active_superuser),
+    c_: CurrentSuperUser,
     ) -> Message:
     """
     Deletes a Location
