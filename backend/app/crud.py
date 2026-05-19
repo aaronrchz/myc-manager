@@ -87,7 +87,6 @@ def create_location(*, session: Session, location_in: LocationCreate, created_by
 
 def update_location(*, session: Session, db_location: Location, location_in: LocationUpdate )-> Location:
     update_dict = location_in.model_dump(exclude_unset=True)
-    update_dict.pop("created_by")
     db_location.sqlmodel_update(update_dict)
 
     session.add(db_location)
