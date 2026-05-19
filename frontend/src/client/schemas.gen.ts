@@ -196,6 +196,77 @@ export const ItemsPublicSchema = {
     title: 'ItemsPublic'
 } as const;
 
+export const LocationSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        addr: {
+            type: 'string',
+            title: 'Addr'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_by: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Created By'
+        }
+    },
+    type: 'object',
+    required: ['name', 'addr', 'created_by'],
+    title: 'Location'
+} as const;
+
+export const LocationCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        addr: {
+            type: 'string',
+            title: 'Addr'
+        }
+    },
+    type: 'object',
+    required: ['name', 'addr'],
+    title: 'LocationCreate'
+} as const;
+
+export const LocationUpdateSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        addr: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Addr'
+        }
+    },
+    type: 'object',
+    title: 'LocationUpdate'
+} as const;
+
 export const MessageSchema = {
     properties: {
         message: {
@@ -336,6 +407,52 @@ export const UserCreateSchema = {
     type: 'object',
     required: ['email', 'password'],
     title: 'UserCreate'
+} as const;
+
+export const UserLocationAccessSchema = {
+    properties: {
+        user_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'User Id'
+        },
+        location_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Location Id'
+        },
+        assigend_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Assigend At'
+        },
+        assigned_by: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Assigned By'
+        }
+    },
+    type: 'object',
+    required: ['user_id', 'location_id', 'assigned_by'],
+    title: 'UserLocationAccess'
+} as const;
+
+export const UserLocationAccessCreateSchema = {
+    properties: {
+        user_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'User Id'
+        },
+        location_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Location Id'
+        }
+    },
+    type: 'object',
+    required: ['user_id', 'location_id'],
+    title: 'UserLocationAccessCreate'
 } as const;
 
 export const UserPublicSchema = {

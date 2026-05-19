@@ -36,6 +36,23 @@ export type ItemUpdate = {
     description?: (string | null);
 };
 
+export type Location = {
+    name: string;
+    addr: string;
+    id?: string;
+    created_by: string;
+};
+
+export type LocationCreate = {
+    name: string;
+    addr: string;
+};
+
+export type LocationUpdate = {
+    name?: (string | null);
+    addr?: (string | null);
+};
+
 export type Message = {
     message: string;
 };
@@ -69,6 +86,18 @@ export type UserCreate = {
     full_name?: (string | null);
     password: string;
     permissions?: Array<(string)>;
+};
+
+export type UserLocationAccess = {
+    user_id: string;
+    location_id: string;
+    assigend_at?: string;
+    assigned_by: string;
+};
+
+export type UserLocationAccessCreate = {
+    user_id: string;
+    location_id: string;
 };
 
 export type UserPublic = {
@@ -147,6 +176,54 @@ export type ItemsDeleteItemData = {
 };
 
 export type ItemsDeleteItemResponse = (Message);
+
+export type LocationsReadLocatiosData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type LocationsReadLocatiosResponse = (Array<Location>);
+
+export type LocationsReadAccsesibleLocationsResponse = (Array<Location>);
+
+export type LocationsCreateLocationEndpointData = {
+    requestBody: LocationCreate;
+};
+
+export type LocationsCreateLocationEndpointResponse = (Location);
+
+export type LocationsUpdateLocationEndpointData = {
+    id: string;
+    requestBody: LocationUpdate;
+};
+
+export type LocationsUpdateLocationEndpointResponse = (Location);
+
+export type LocationsDeleteLocationEndpointData = {
+    id: string;
+};
+
+export type LocationsDeleteLocationEndpointResponse = (Message);
+
+export type LocationsAccessFetchAllUserAccessLocationsData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type LocationsAccessFetchAllUserAccessLocationsResponse = (Array<UserLocationAccess>);
+
+export type LocationsAccessGiveUserLocationAccessData = {
+    requestBody: UserLocationAccessCreate;
+};
+
+export type LocationsAccessGiveUserLocationAccessResponse = (UserLocationAccess);
+
+export type LocationsAccessRevokeUserLocationAccessData = {
+    locationId: string;
+    userId: string;
+};
+
+export type LocationsAccessRevokeUserLocationAccessResponse = (unknown);
 
 export type LoginLoginAccessTokenData = {
     formData: Body_login_login_access_token;

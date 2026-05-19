@@ -56,7 +56,7 @@ export function AppSidebar() {
   const { user: currentUser } = useAuth()
 
   const AllAvailibleItems = currentUser?.is_superuser
-    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
+    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin/" }]
     : baseItems
   
     const finalItems = AllAvailibleItems.filter((item) => {

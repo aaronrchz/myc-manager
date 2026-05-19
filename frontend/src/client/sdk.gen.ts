@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LocationsReadLocatiosData, LocationsReadLocatiosResponse, LocationsReadAccsesibleLocationsResponse, LocationsCreateLocationEndpointData, LocationsCreateLocationEndpointResponse, LocationsUpdateLocationEndpointData, LocationsUpdateLocationEndpointResponse, LocationsDeleteLocationEndpointData, LocationsDeleteLocationEndpointResponse, LocationsAccessFetchAllUserAccessLocationsData, LocationsAccessFetchAllUserAccessLocationsResponse, LocationsAccessGiveUserLocationAccessData, LocationsAccessGiveUserLocationAccessResponse, LocationsAccessRevokeUserLocationAccessData, LocationsAccessRevokeUserLocationAccessResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class ItemsService {
     /**
@@ -108,6 +108,178 @@ export class ItemsService {
             url: '/api/v1/items/{id}',
             path: {
                 id: data.id
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class LocationsService {
+    /**
+     * Read Locatios
+     * "
+     * Retrive all existing locations (super user only)
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns Location Successful Response
+     * @throws ApiError
+     */
+    public static readLocatios(data: LocationsReadLocatiosData = {}): CancelablePromise<LocationsReadLocatiosResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/locations/',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Accsesible Locations
+     * Retrive accesible location by the user
+     * @returns Location Successful Response
+     * @throws ApiError
+     */
+    public static readAccsesibleLocations(): CancelablePromise<LocationsReadAccsesibleLocationsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/locations/me'
+        });
+    }
+    
+    /**
+     * Create Location Endpoint
+     * Create New Location
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns Location Successful Response
+     * @throws ApiError
+     */
+    public static createLocationEndpoint(data: LocationsCreateLocationEndpointData): CancelablePromise<LocationsCreateLocationEndpointResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/locations/create',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Location Endpoint
+     * Update Existing Location
+     * @param data The data for the request.
+     * @param data.id
+     * @param data.requestBody
+     * @returns Location Successful Response
+     * @throws ApiError
+     */
+    public static updateLocationEndpoint(data: LocationsUpdateLocationEndpointData): CancelablePromise<LocationsUpdateLocationEndpointResponse> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/v1/locations/{id}',
+            path: {
+                id: data.id
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Location Endpoint
+     * Deletes a Location
+     * @param data The data for the request.
+     * @param data.id
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deleteLocationEndpoint(data: LocationsDeleteLocationEndpointData): CancelablePromise<LocationsDeleteLocationEndpointResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/locations/{id}',
+            path: {
+                id: data.id
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class LocationsAccessService {
+    /**
+     * Fetch All User Access Locations
+     * Fetch all users location access
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns UserLocationAccess Successful Response
+     * @throws ApiError
+     */
+    public static fetchAllUserAccessLocations(data: LocationsAccessFetchAllUserAccessLocationsData = {}): CancelablePromise<LocationsAccessFetchAllUserAccessLocationsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/location_access/',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Give User Location Access
+     * Give a user location access
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns UserLocationAccess Successful Response
+     * @throws ApiError
+     */
+    public static giveUserLocationAccess(data: LocationsAccessGiveUserLocationAccessData): CancelablePromise<LocationsAccessGiveUserLocationAccessResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/location_access/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Revoke User Location Access
+     * Revoke user access location
+     * @param data The data for the request.
+     * @param data.userId
+     * @param data.locationId
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static revokeUserLocationAccess(data: LocationsAccessRevokeUserLocationAccessData): CancelablePromise<LocationsAccessRevokeUserLocationAccessResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/location_access/user/{user_id}/location/{location_id}',
+            path: {
+                user_id: data.userId,
+                location_id: data.locationId
             },
             errors: {
                 422: 'Validation Error'

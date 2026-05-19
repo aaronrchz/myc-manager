@@ -22,7 +22,8 @@ import { Route as LayoutReportsRouteImport } from './routes/_layout/reports'
 import { Route as LayoutModstockRouteImport } from './routes/_layout/modstock'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
-import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutAdminIndexRouteImport } from './routes/_layout/admin/index'
+import { Route as LayoutAdminLocationsLocationIdUsersRouteImport } from './routes/_layout/admin/locations/$locationId/users'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -88,11 +89,17 @@ const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutAdminRoute = LayoutAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const LayoutAdminIndexRoute = LayoutAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutAdminLocationsLocationIdUsersRoute =
+  LayoutAdminLocationsLocationIdUsersRouteImport.update({
+    id: '/admin/locations/$locationId/users',
+    path: '/admin/locations/$locationId/users',
+    getParentRoute: () => LayoutRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
@@ -100,7 +107,6 @@ export interface FileRoutesByFullPath {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/admin': typeof LayoutAdminRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/items': typeof LayoutItemsRoute
   '/modstock': typeof LayoutModstockRoute
@@ -108,13 +114,14 @@ export interface FileRoutesByFullPath {
   '/restock': typeof LayoutRestockRoute
   '/sales': typeof LayoutSalesRoute
   '/settings': typeof LayoutSettingsRoute
+  '/admin/': typeof LayoutAdminIndexRoute
+  '/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/admin': typeof LayoutAdminRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/items': typeof LayoutItemsRoute
   '/modstock': typeof LayoutModstockRoute
@@ -123,6 +130,8 @@ export interface FileRoutesByTo {
   '/sales': typeof LayoutSalesRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/admin': typeof LayoutAdminIndexRoute
+  '/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,7 +140,6 @@ export interface FileRoutesById {
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
   '/_layout/items': typeof LayoutItemsRoute
   '/_layout/modstock': typeof LayoutModstockRoute
@@ -140,6 +148,8 @@ export interface FileRoutesById {
   '/_layout/sales': typeof LayoutSalesRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/admin/': typeof LayoutAdminIndexRoute
+  '/_layout/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -149,7 +159,6 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/signup'
-    | '/admin'
     | '/dashboard'
     | '/items'
     | '/modstock'
@@ -157,13 +166,14 @@ export interface FileRouteTypes {
     | '/restock'
     | '/sales'
     | '/settings'
+    | '/admin/'
+    | '/admin/locations/$locationId/users'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/recover-password'
     | '/reset-password'
     | '/signup'
-    | '/admin'
     | '/dashboard'
     | '/items'
     | '/modstock'
@@ -172,6 +182,8 @@ export interface FileRouteTypes {
     | '/sales'
     | '/settings'
     | '/'
+    | '/admin'
+    | '/admin/locations/$locationId/users'
   id:
     | '__root__'
     | '/_layout'
@@ -179,7 +191,6 @@ export interface FileRouteTypes {
     | '/recover-password'
     | '/reset-password'
     | '/signup'
-    | '/_layout/admin'
     | '/_layout/dashboard'
     | '/_layout/items'
     | '/_layout/modstock'
@@ -188,6 +199,8 @@ export interface FileRouteTypes {
     | '/_layout/sales'
     | '/_layout/settings'
     | '/_layout/'
+    | '/_layout/admin/'
+    | '/_layout/admin/locations/$locationId/users'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -291,18 +304,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutDashboardRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/admin': {
-      id: '/_layout/admin'
+    '/_layout/admin/': {
+      id: '/_layout/admin/'
       path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof LayoutAdminRouteImport
+      fullPath: '/admin/'
+      preLoaderRoute: typeof LayoutAdminIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/admin/locations/$locationId/users': {
+      id: '/_layout/admin/locations/$locationId/users'
+      path: '/admin/locations/$locationId/users'
+      fullPath: '/admin/locations/$locationId/users'
+      preLoaderRoute: typeof LayoutAdminLocationsLocationIdUsersRouteImport
       parentRoute: typeof LayoutRoute
     }
   }
 }
 
 interface LayoutRouteChildren {
-  LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutDashboardRoute: typeof LayoutDashboardRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
   LayoutModstockRoute: typeof LayoutModstockRoute
@@ -311,10 +330,11 @@ interface LayoutRouteChildren {
   LayoutSalesRoute: typeof LayoutSalesRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutAdminIndexRoute: typeof LayoutAdminIndexRoute
+  LayoutAdminLocationsLocationIdUsersRoute: typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
-  LayoutAdminRoute: LayoutAdminRoute,
   LayoutDashboardRoute: LayoutDashboardRoute,
   LayoutItemsRoute: LayoutItemsRoute,
   LayoutModstockRoute: LayoutModstockRoute,
@@ -323,6 +343,9 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutSalesRoute: LayoutSalesRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutAdminIndexRoute: LayoutAdminIndexRoute,
+  LayoutAdminLocationsLocationIdUsersRoute:
+    LayoutAdminLocationsLocationIdUsersRoute,
 }
 
 const LayoutRouteWithChildren =

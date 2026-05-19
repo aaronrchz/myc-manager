@@ -8,6 +8,7 @@ import { columns, type UserTableData } from "@/components/Admin/columns"
 import { DataTable } from "@/components/Common/DataTable"
 import PendingUsers from "@/components/Pending/PendingUsers"
 import useAuth from "@/hooks/useAuth"
+import LocationTable from "@/components/Admin/LocationsTable"
 
 function getUsersQueryOptions() {
   return {
@@ -16,7 +17,7 @@ function getUsersQueryOptions() {
   }
 }
 
-export const Route = createFileRoute("/_layout/admin")({
+export const Route = createFileRoute("/_layout/admin/")({
   component: Admin,
   beforeLoad: async () => {
     const user = await UsersService.readUserMe()
@@ -68,6 +69,7 @@ function Admin() {
         <AddUser />
       </div>
       <UsersTable />
+      <LocationTable />
     </div>
   )
 }
