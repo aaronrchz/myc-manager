@@ -238,6 +238,22 @@ export const LocationCreateSchema = {
     title: 'LocationCreate'
 } as const;
 
+export const LocationPublicSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        addr: {
+            type: 'string',
+            title: 'Addr'
+        }
+    },
+    type: 'object',
+    required: ['name', 'addr'],
+    title: 'LocationPublic'
+} as const;
+
 export const LocationUpdateSchema = {
     properties: {
         name: {
@@ -421,10 +437,10 @@ export const UserLocationAccessSchema = {
             format: 'uuid',
             title: 'Location Id'
         },
-        assigend_at: {
+        assigned_at: {
             type: 'string',
             format: 'date-time',
-            title: 'Assigend At'
+            title: 'Assigned At'
         },
         assigned_by: {
             type: 'string',

@@ -48,6 +48,11 @@ export type LocationCreate = {
     addr: string;
 };
 
+export type LocationPublic = {
+    name: string;
+    addr: string;
+};
+
 export type LocationUpdate = {
     name?: (string | null);
     addr?: (string | null);
@@ -91,7 +96,7 @@ export type UserCreate = {
 export type UserLocationAccess = {
     user_id: string;
     location_id: string;
-    assigend_at?: string;
+    assigned_at?: string;
     assigned_by: string;
 };
 
@@ -184,13 +189,11 @@ export type LocationsReadLocatiosData = {
 
 export type LocationsReadLocatiosResponse = (Array<Location>);
 
-export type LocationsReadAccsesibleLocationsResponse = (Array<Location>);
-
-export type LocationsCreateLocationEndpointData = {
-    requestBody: LocationCreate;
+export type LocationsReadPublicLocationData = {
+    id: string;
 };
 
-export type LocationsCreateLocationEndpointResponse = (Location);
+export type LocationsReadPublicLocationResponse = (LocationPublic);
 
 export type LocationsUpdateLocationEndpointData = {
     id: string;
@@ -205,6 +208,14 @@ export type LocationsDeleteLocationEndpointData = {
 
 export type LocationsDeleteLocationEndpointResponse = (Message);
 
+export type LocationsReadAccsesibleLocationsResponse = (Array<Location>);
+
+export type LocationsCreateLocationEndpointData = {
+    requestBody: LocationCreate;
+};
+
+export type LocationsCreateLocationEndpointResponse = (Location);
+
 export type LocationsAccessFetchAllUserAccessLocationsData = {
     limit?: number;
     skip?: number;
@@ -217,6 +228,14 @@ export type LocationsAccessGiveUserLocationAccessData = {
 };
 
 export type LocationsAccessGiveUserLocationAccessResponse = (UserLocationAccess);
+
+export type LocationsAccessFetchAllUserAccessSingleLocationData = {
+    limit?: number;
+    locattionId: string;
+    skip?: number;
+};
+
+export type LocationsAccessFetchAllUserAccessSingleLocationResponse = (Array<UserLocationAccess>);
 
 export type LocationsAccessRevokeUserLocationAccessData = {
     locationId: string;
