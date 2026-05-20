@@ -166,7 +166,7 @@ export default function UserLocationAccessTable({managedLocationId}: UserLocatio
         <div>
             <GiveAccessModal locationId={managedLocationId} onAccessGranted ={fetchLocationsAccess}/>
         </div>
-        <div className="rounded-md border bg-card text-card-foreground shadow-sm p-4">
+        <div className="rounded-md border text-card-foreground shadow-sm p-4">
             <DataTable columns={columns} data={accessList} />
         </div>
         </div>

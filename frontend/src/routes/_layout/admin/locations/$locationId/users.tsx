@@ -1,10 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import UserLocationAccessTable from "@/components/Admin/UserLocationAccessTable"
+import { Warehouse } from "lucide-react"
 import { useState, useEffect } from "react"
-import { LocationPublic, LocationsService } from "@/client"
+import { LocationPublic, LocationsService, UsersService } from "@/client"
 
 export const Route = createFileRoute("/_layout/admin/locations/$locationId/users")({
   component: LocationUserAdmin,
+  beforeLoad: async () => {
+      const user = await UsersService.readUserMe()
+      if (!user.is_superuser) {
+        throw redirect({
+          to: "/",
+        })
+      }
+    },
+    head: () => ({
+    meta: [
+      {
+        title: "Location Access - FastAPI Template",
+      },
+    ],
+  }),
 })
 
 function LocationUserAdmin() {
@@ -40,10 +56,15 @@ function LocationUserAdmin() {
   }
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold">Asignar / Revocar Usuarios</h1>
-      <h1 className="text-2xl ">{locationPublicData?.name || "Sin Nombre"}</h1>
+      <div className="flex items-center gap-2 pb-4">
+      <Warehouse className="h-6 w-6 text-primary" /> {/* El icono */}
+      <h1 className="text-2xl font-bold">
+        {locationPublicData?.name || "Sin Nombre"}
+      </h1>
+    </div>
       <p className="text-muted-foreground">Ubicada en: {locationPublicData?.addr || "El vacio" }</p>
       <p className="text-muted-foreground">Locación ID: {locationId}</p>
+      <h2 className="text-2xl font-bold py-4 ">Asignar / Revocar Usuarios: </h2>
       <UserLocationAccessTable managedLocationId={locationId}/>
     </div>
   )
