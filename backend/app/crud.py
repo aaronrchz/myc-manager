@@ -177,7 +177,7 @@ def get_user_accesible_locations(*, session: Session, user_id: uuid.UUID) -> lis
                         .join(UserLocationAccess,  Location.id == UserLocationAccess.location_id)
                         .where(UserLocationAccess.user_id == user_id))
     
-    locations = session.exec(access_statement).all()
+    locations = session.scalars(access_statement).all()
     
     return locations
 

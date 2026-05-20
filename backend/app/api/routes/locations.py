@@ -64,7 +64,7 @@ def read_public_location(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This user has not enough access to this location")
 
 
-@router.get("/me", response_model=list[Location])
+@router.get("/allowed/me", response_model=list[Location])
 def read_accsesible_locations(
     session: SessionDep,
     current_user: CurrentUser)->Any:
@@ -75,7 +75,7 @@ def read_accsesible_locations(
         if current_user.is_superuser:
             locations = get_locations(session=session)
         else:
-            locations = get_user_accesible_locations({session, current_user.id})
+            locations = get_user_accesible_locations(session=session, user_id=current_user.id)
         return locations
     except Exception as e:
         logger.error(f'Error while fetching own locations: {e}')
