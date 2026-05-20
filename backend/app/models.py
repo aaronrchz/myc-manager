@@ -178,7 +178,7 @@ class LocationUpdate(SQLModel):
     addr: str | None = Field(default=None)
 
 class LocationPublic (LocationBase):
-    created_by: uuid.UUID
+    pass
 
 # Db table
 class Location(LocationBase, table =True):
@@ -328,7 +328,7 @@ class UserLocationAccess(SQLModel, table=True):
     user_id: uuid.UUID = Field(foreign_key="user.id", primary_key=True, ondelete="CASCADE")
     location_id: uuid.UUID = Field(foreign_key="location.id", primary_key=True, ondelete="CASCADE")
 
-    assigend_at: datetime = Field(default_factory=get_datetime_utc, sa_type=DateTime(timezone=True))
+    assigned_at: datetime = Field(default_factory=get_datetime_utc, sa_type=DateTime(timezone=True))
     assigned_by: uuid.UUID = Field(foreign_key="user.id")
 
 class UserLocationAccessCreate(SQLModel):
