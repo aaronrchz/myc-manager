@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState, useEffect } from "react"
 import { Location, LocationsService } from "../../client"
 import { type ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, Edit, Trash2, UserCheck2 } from "lucide-react"
+import { MoreVertical, Edit, Trash2, UserCheck2 } from "lucide-react"
 
 import { DataTable } from "../Common/DataTable"
 import CreateLocationModal from "@/components/Admin/CreateLocationModal"
@@ -57,7 +57,7 @@ export const getColumns = ({ onEdit, onDelete }: ColumnProps): ColumnDef<Locatio
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="h-8 w-8 p-0">
               <span className="sr-only">Abrir menú</span>
-              <MoreHorizontal className="h-4 w-4" />
+              <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           
