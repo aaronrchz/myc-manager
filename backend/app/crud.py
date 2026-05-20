@@ -10,6 +10,7 @@ from app.models import (Item,
                         UserCreate,
                         UserUpdate,
                         Location,
+                        LocationPublic,
                         LocationCreate,
                         LocationUpdate,
                         UserLocationAccessCreate,
@@ -112,6 +113,13 @@ def get_location(*, session:Session, id: uuid.UUID) -> Location | None:
 
     return location
 
+def get_public_location(*, session:Session, id: uuid.UUID) -> LocationPublic | None:
+    location = session.get(Location, id)
+    if location is not None:
+        public_location = LocationPublic(name=location.name, addr=location.addr)
+        return public_location
+    return None
+
 def get_location_by_name(*, session: Session, name: str) -> Location | None:
     statement = select(Location).where(Location.name == name)
 
@@ -172,3 +180,10 @@ def get_user_accesible_locations(*, session: Session, user_id: uuid.UUID) -> lis
     locations = session.exec(access_statement).all()
     
     return locations
+
+def get_users_with_access_location(*, session: Session, location_id: uuid.UUID, skip: int = 0, limit = 100) -> list[UserLocationAccess]:
+    access_statement = select(UserLocationAccess).where(UserLocationAccess.location_id == location_id).offset(skip).limit(limit)
+
+    location_access = session.exec(access_statement).all()
+
+    return location_access
