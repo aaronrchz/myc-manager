@@ -4,17 +4,17 @@ import logging
 
 from fastapi import APIRouter, HTTPException, status, Depends
 
-from app.api.deps import (CurrentUser,
+from app.api.deps import (
                           CurrentSuperUser,
-                          SessionDep,
-                          get_current_active_superuser)
+                          SessionDep,)
 from app.models import (Message,
                         UserLocationAccess,
                         UserLocationAccessCreate,)
 from app.crud import (get_user_location_access,
                       create_user_location_access,
                       delete_user_access_location,
-                      get_specific_user_location_access
+                      get_specific_user_location_access,
+                      get_users_with_access_location
                       )
 
 router = APIRouter(prefix="/location_access", tags=["locations access"])
@@ -36,6 +36,26 @@ def fetch_all_user_access_locations(
         return access
     except Exception as e:
         logger.error(f'Error while getting list of user location access')
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+@router.get(path="/{locationId}", response_model=list[UserLocationAccess])
+def fetch_all_user_access_single_location(
+    session: SessionDep,
+    _: CurrentSuperUser,
+    locattionId: uuid.UUID,
+    skip: int = 0,
+    limit: int = 100,
+) -> Any:
+    """
+    Fetch all users that have access to a location
+    """
+
+    try:
+       result = get_users_with_access_location(session=session, location_id=locattionId,skip=skip, limit=limit)
+
+       return result
+    except Exception as e:
+        logger.error(f'Error fetchign user access: {e}')
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 @router.post(path="/" , response_model=UserLocationAccess)
