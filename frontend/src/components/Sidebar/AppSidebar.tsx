@@ -41,7 +41,7 @@ const baseItems: Item[] = [
   { 
     icon: BadgeDollarSign,
     title: "Ventas", 
-    path: "/sales",
+    path: "/sales/",
     permission: "Ventas"
   },
   { 

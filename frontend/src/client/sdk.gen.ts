@@ -216,7 +216,7 @@ export class LocationsService {
     public static readAccsesibleLocations(): CancelablePromise<LocationsReadAccsesibleLocationsResponse> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/v1/locations/me'
+            url: '/api/v1/locations/allowed/me'
         });
     }
     

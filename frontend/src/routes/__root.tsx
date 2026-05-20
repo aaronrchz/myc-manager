@@ -10,18 +10,25 @@ interface MyRouterContext {
     user: UserPublic | null | undefined
     logout?: () => void
     isLoggedIn?: () => boolean
+    isLoading: boolean
   }
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-  component: () => (
-    <>
-      <HeadContent />
-      <Outlet />
-      <TanStackRouterDevtools position="bottom-right" />
-      <ReactQueryDevtools initialIsOpen={false} />
-    </>
-  ),
+  component: RootComponent,
   notFoundComponent: () => <NotFound />,
   errorComponent: () => <ErrorComponent />,
 })
+
+function RootComponent() {
+
+  return (
+    <>
+      <HeadContent />
+
+      <Outlet/>
+      <TanStackRouterDevtools position="bottom-right" />
+      <ReactQueryDevtools initialIsOpen={false} />
+    </>
+  )
+}

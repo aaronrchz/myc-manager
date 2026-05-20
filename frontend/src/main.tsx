@@ -20,6 +20,15 @@ OpenAPI.TOKEN = async () => {
   return localStorage.getItem("access_token") || ""
 }
 
+const checkTokenSynchronously = () => {
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("access_token") !== null
+  }
+  return false
+}
+
+const hasTokenInitially = checkTokenSynchronously()
+
 const handleApiError = (error: Error) => {
   if (error instanceof ApiError && [401, 403].includes(error.status)) {
     localStorage.removeItem("access_token")
@@ -36,7 +45,7 @@ const queryClient = new QueryClient({
 })
 
 const router = createRouter({ routeTree, context: {
-    auth: { user: undefined! }, 
+    auth: { user: undefined!,  isLoading: hasTokenInitially, }, 
   }, })
 declare module "@tanstack/react-router" {
   interface Register {

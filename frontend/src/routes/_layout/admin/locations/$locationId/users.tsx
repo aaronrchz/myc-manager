@@ -2,12 +2,20 @@ import { createFileRoute, redirect } from "@tanstack/react-router"
 import UserLocationAccessTable from "@/components/Admin/UserLocationAccessTable"
 import { Warehouse } from "lucide-react"
 import { useState, useEffect } from "react"
-import { LocationPublic, LocationsService, UsersService } from "@/client"
+import { LocationPublic, LocationsService } from "@/client"
 
 export const Route = createFileRoute("/_layout/admin/locations/$locationId/users")({
   component: LocationUserAdmin,
-  beforeLoad: async () => {
-      const user = await UsersService.readUserMe()
+  beforeLoad: async ({context, location})  => {
+      const user  = context.auth.user
+
+       if (!user){
+      throw redirect({
+        to:"/login",
+        search: { redirect: location.href},
+      })
+    }
+    
       if (!user.is_superuser) {
         throw redirect({
           to: "/",

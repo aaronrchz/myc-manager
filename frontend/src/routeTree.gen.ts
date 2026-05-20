@@ -16,12 +16,12 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
-import { Route as LayoutSalesRouteImport } from './routes/_layout/sales'
 import { Route as LayoutRestockRouteImport } from './routes/_layout/restock'
 import { Route as LayoutReportsRouteImport } from './routes/_layout/reports'
 import { Route as LayoutModstockRouteImport } from './routes/_layout/modstock'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
+import { Route as LayoutSalesIndexRouteImport } from './routes/_layout/sales/index'
 import { Route as LayoutAdminIndexRouteImport } from './routes/_layout/admin/index'
 import { Route as LayoutAdminLocationsLocationIdUsersRouteImport } from './routes/_layout/admin/locations/$locationId/users'
 
@@ -59,11 +59,6 @@ const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutSalesRoute = LayoutSalesRouteImport.update({
-  id: '/sales',
-  path: '/sales',
-  getParentRoute: () => LayoutRoute,
-} as any)
 const LayoutRestockRoute = LayoutRestockRouteImport.update({
   id: '/restock',
   path: '/restock',
@@ -89,6 +84,11 @@ const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutSalesIndexRoute = LayoutSalesIndexRouteImport.update({
+  id: '/sales/',
+  path: '/sales/',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutAdminIndexRoute = LayoutAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -112,9 +112,9 @@ export interface FileRoutesByFullPath {
   '/modstock': typeof LayoutModstockRoute
   '/reports': typeof LayoutReportsRoute
   '/restock': typeof LayoutRestockRoute
-  '/sales': typeof LayoutSalesRoute
   '/settings': typeof LayoutSettingsRoute
   '/admin/': typeof LayoutAdminIndexRoute
+  '/sales/': typeof LayoutSalesIndexRoute
   '/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 export interface FileRoutesByTo {
@@ -127,10 +127,10 @@ export interface FileRoutesByTo {
   '/modstock': typeof LayoutModstockRoute
   '/reports': typeof LayoutReportsRoute
   '/restock': typeof LayoutRestockRoute
-  '/sales': typeof LayoutSalesRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
   '/admin': typeof LayoutAdminIndexRoute
+  '/sales': typeof LayoutSalesIndexRoute
   '/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 export interface FileRoutesById {
@@ -145,10 +145,10 @@ export interface FileRoutesById {
   '/_layout/modstock': typeof LayoutModstockRoute
   '/_layout/reports': typeof LayoutReportsRoute
   '/_layout/restock': typeof LayoutRestockRoute
-  '/_layout/sales': typeof LayoutSalesRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
   '/_layout/admin/': typeof LayoutAdminIndexRoute
+  '/_layout/sales/': typeof LayoutSalesIndexRoute
   '/_layout/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 export interface FileRouteTypes {
@@ -164,9 +164,9 @@ export interface FileRouteTypes {
     | '/modstock'
     | '/reports'
     | '/restock'
-    | '/sales'
     | '/settings'
     | '/admin/'
+    | '/sales/'
     | '/admin/locations/$locationId/users'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -179,10 +179,10 @@ export interface FileRouteTypes {
     | '/modstock'
     | '/reports'
     | '/restock'
-    | '/sales'
     | '/settings'
     | '/'
     | '/admin'
+    | '/sales'
     | '/admin/locations/$locationId/users'
   id:
     | '__root__'
@@ -196,10 +196,10 @@ export interface FileRouteTypes {
     | '/_layout/modstock'
     | '/_layout/reports'
     | '/_layout/restock'
-    | '/_layout/sales'
     | '/_layout/settings'
     | '/_layout/'
     | '/_layout/admin/'
+    | '/_layout/sales/'
     | '/_layout/admin/locations/$locationId/users'
   fileRoutesById: FileRoutesById
 }
@@ -262,13 +262,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSettingsRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/sales': {
-      id: '/_layout/sales'
-      path: '/sales'
-      fullPath: '/sales'
-      preLoaderRoute: typeof LayoutSalesRouteImport
-      parentRoute: typeof LayoutRoute
-    }
     '/_layout/restock': {
       id: '/_layout/restock'
       path: '/restock'
@@ -304,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutDashboardRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/sales/': {
+      id: '/_layout/sales/'
+      path: '/sales'
+      fullPath: '/sales/'
+      preLoaderRoute: typeof LayoutSalesIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/admin/': {
       id: '/_layout/admin/'
       path: '/admin'
@@ -327,10 +327,10 @@ interface LayoutRouteChildren {
   LayoutModstockRoute: typeof LayoutModstockRoute
   LayoutReportsRoute: typeof LayoutReportsRoute
   LayoutRestockRoute: typeof LayoutRestockRoute
-  LayoutSalesRoute: typeof LayoutSalesRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
   LayoutAdminIndexRoute: typeof LayoutAdminIndexRoute
+  LayoutSalesIndexRoute: typeof LayoutSalesIndexRoute
   LayoutAdminLocationsLocationIdUsersRoute: typeof LayoutAdminLocationsLocationIdUsersRoute
 }
 
@@ -340,10 +340,10 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutModstockRoute: LayoutModstockRoute,
   LayoutReportsRoute: LayoutReportsRoute,
   LayoutRestockRoute: LayoutRestockRoute,
-  LayoutSalesRoute: LayoutSalesRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
   LayoutAdminIndexRoute: LayoutAdminIndexRoute,
+  LayoutSalesIndexRoute: LayoutSalesIndexRoute,
   LayoutAdminLocationsLocationIdUsersRoute:
     LayoutAdminLocationsLocationIdUsersRoute,
 }

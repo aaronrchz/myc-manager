@@ -20,10 +20,12 @@ const useAuth = () => {
   const queryClient = useQueryClient()
   const { showErrorToast } = useCustomToast()
 
-  const { data: user } = useQuery<UserPublic | null, Error>({
+  const hasToken = isLoggedIn()
+
+  const { data: user, isLoading, isFetching } = useQuery<UserPublic | null, Error>({
     queryKey: ["currentUser"],
     queryFn: UsersService.readUserMe,
-    enabled: isLoggedIn(),
+    enabled: hasToken,
   })
 
   const signUpMutation = useMutation({
@@ -55,14 +57,17 @@ const useAuth = () => {
 
   const logout = () => {
     localStorage.removeItem("access_token")
+    queryClient.clear()
     navigate({ to: "/login" })
   }
 
   return {
+    isLoading: hasToken? (isLoading || isFetching): false,
     signUpMutation,
     loginMutation,
     logout,
     user,
+    isLoggedIn,
   }
 }
 
