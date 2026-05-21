@@ -15,8 +15,12 @@ from app.models import (Item,
                         LocationUpdate,
                         UserLocationAccessCreate,
                         UserLocationAccess,
-                        UserLocationAccessPublic,
-                        UserLocationAccessUpdate)
+                        UserLocationAccessUpdate,
+                        Product,
+                        ProductCreate,
+                        ProductUpdate,
+                        ProductPublic,
+                        )
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -187,3 +191,92 @@ def get_users_with_access_location(*, session: Session, location_id: uuid.UUID, 
     location_access = session.exec(access_statement).all()
 
     return location_access
+
+# Product Catalg seciton 
+def fetch_public_product_data(*, session: Session, skip: int= 0, limit: int =  100) -> list[ProductPublic]:
+    statement = select (Product).offset(skip).limit(limit)
+
+    products_db = session.exec(statement).all()
+
+    products_public = [ProductPublic.model_validate(p) for p in products_db]
+
+    return products_public
+
+def fetch_single_product_public_data(*, session: Session, 
+                                     id: uuid.UUID | None = None,
+                                     barcode: str | None = None,
+                                     sku: str | None = None)-> ProductPublic | None:
+    if id is not None:
+        statement = select(Product).where(Product.id == id)
+    elif sku is not None:
+        statement = select(Product).where(Product.sku == sku)
+    elif barcode is not None:
+        statement = select(Product).where(Product.barcode == barcode)
+    else :
+        return None
+    
+    product_db = session.exec(statement).first()
+
+    if product_db is not None:
+        pubic_product = ProductPublic.model_validate(product_db)
+        return pubic_product
+    else:
+        return None
+
+def fetch_products(*, session: Session, skip: int = 0, limit: int = 100) -> list[Product]:
+    statement = select(Product).offset(skip).limit(limit)
+
+    products = session.exec(statement).all()
+
+    return products
+
+def fetch_product(*, session: Session,
+                                     id: uuid.UUID | None = None,
+                                     barcode: str | None = None,
+                                     sku: str | None = None) -> Product | None:
+    if id is not None:
+        statement = select(Product).where(Product.id == id)
+    elif sku is not None:
+        statement = select(Product).where(Product.sku == sku)
+    elif barcode is not None:
+        statement = select(Product).where(Product.barcode == barcode)
+    else :
+        return None
+    
+    product_db = session.exec(statement).first()
+    return product_db
+
+def create_product (*, session: Session, product_in: ProductCreate, created_by: uuid.UUID) -> Product:
+    product_db = Product.model_validate(product_in, update={"created_by": created_by})
+
+    session.add(product_db)
+    session.commit()
+    session.refresh(product_db)
+    
+    return product_db
+
+def update_product(*, session: Session, product_db: Product, product_in: ProductUpdate) -> Product:
+    update_dict = product_in.model_dump(exclude_unset=True)
+    product_db.sqlmodel_update(update_dict)
+
+    session.add(product_db)
+    session.commit()
+    session.refresh(product_db)
+
+    return product_db
+
+def delete_product(*, session: Session, db_product: Product) -> None:
+    session.delete(db_product)
+    session.commit()
+
+def fetch_last_generated_product_sku(*, session: Session,)-> str | None:
+    statement = (
+    select(Product.sku)
+    .where(Product.sku.like("PROD-%"))
+    .order_by(Product.sku.desc())
+    .limit(1)
+    )
+
+    sku = session.exec(statement)
+
+    return sku

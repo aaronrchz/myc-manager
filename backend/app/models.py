@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 
 from pydantic import EmailStr
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, Index
 from sqlmodel import Field, Relationship, SQLModel, Column, JSON
 from decimal import Decimal
 from enum import Enum
@@ -188,14 +188,15 @@ class Location(LocationBase, table =True):
 # Products
 class ProductBase(SQLModel):
     name: str =  Field(min_length=8, max_length=128, index=True)
-    barcode: str | None = Field(max_length=43)
+    sku: str = Field(index=True, unique=True, min_length=3, max_length=20)
+    barcode: str | None = Field(default=None, max_length=43)
     brand: str = Field(default= "Generic")
     unit_price: Decimal = Field(max_digits=10, decimal_places=2)
     unit: UnitType
     minimum_stock: Decimal = Field(max_digits=10, decimal_places=2)
 
 class ProductCreate(ProductBase):
-    pass
+    sku: str | None = Field(default=None, min_length=3, max_length=20)
 
 class ProductUpdate(SQLModel):
     name: str | None=  Field( default=None ,min_length=8, max_length=128, index=True)
@@ -207,13 +208,25 @@ class ProductUpdate(SQLModel):
 
 
 class ProductPublic(ProductBase):
-    pass
+    
+    class Config:
+        from_attributes = True
 
 class Product(ProductBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     created_at: datetime = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),
+    )
+    barcode: str | None = Field(default=None, max_length=43, sa_column_kwargs={"unique": False})
+
+    __table_args__ = (
+        Index(
+            "idx_unique_barcode_not_null",
+            "barcode",
+            unique=True,
+            postgresql_where=(barcode.isnot(None)), # Solo en Postgres
+        ),
     )
 
 # Inventory
