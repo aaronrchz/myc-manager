@@ -121,3 +121,17 @@ def verify_password_reset_token(token: str) -> str | None:
         return str(decoded_token["sub"])
     except InvalidTokenError:
         return None
+
+
+def generate_product_sku(last_sku: str | None) ->str:
+    if last_sku is None:
+        return 'PROD-000001'
+
+    try:
+        prefix, number_str = last_sku.split("-")
+        next_number = int(number_str) + 1
+        return f"{prefix}-{next_number:05d}"
+    except (ValueError, IndexError):
+        import uuid
+        return f"PROD-{uuid.uuid4().hex[:5].upper()}"
+
