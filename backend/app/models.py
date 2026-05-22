@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 
 from pydantic import EmailStr
-from sqlalchemy import DateTime, Index
+from sqlalchemy import DateTime, Index, text
 from sqlmodel import Field, Relationship, SQLModel, Column, JSON
 from decimal import Decimal
 from enum import Enum
@@ -225,7 +225,7 @@ class Product(ProductBase, table=True):
             "idx_unique_barcode_not_null",
             "barcode",
             unique=True,
-            postgresql_where=(barcode.isnot(None)), # Solo en Postgres
+            postgresql_where=(text("barcode IS NOT NULL")), # Solo en Postgres
         ),
     )
 

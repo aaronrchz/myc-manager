@@ -6,7 +6,8 @@ from app.api.routes import (items,
                             users, 
                             utils, 
                             locationaccess, 
-                            locations)
+                            locations,
+                            products)
 from app.core.config import settings
 
 api_router = APIRouter()
@@ -16,6 +17,7 @@ api_router.include_router(utils.router)
 api_router.include_router(items.router)
 api_router.include_router(locationaccess.router)
 api_router.include_router(locations.router)
+api_router.include_router(products.router)
 
 
 if settings.ENVIRONMENT == "local":

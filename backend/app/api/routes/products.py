@@ -15,7 +15,8 @@ from app.crud import (fetch_products,
                       fetch_single_product_public_data,
                       fetch_product,
                       create_product,
-                      fetch_last_generated_product_sku)
+                      fetch_last_generated_product_sku,
+                      update_product)
 from app.utils import generate_product_sku
 
 router = APIRouter(prefix="/products", tags=["producs","catalog"])
@@ -142,3 +143,31 @@ def register_batch_products(session: SessionDep,
 
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
 
+
+@router.patch("/{id}", response_model=Product)
+def update_product_catalog(session:SessionDep,
+                            product_in: ProductUpdate,
+                            current_user : CurrentUser,
+                            id: uuid.UUID ) -> Any:
+    """
+     Update Exisiting product
+    """
+    if not current_user.is_superuser and check_permissions("Administrar Catalogos") is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+
+    try:
+        old_product = fetch_product(session=session, id=id)
+    except Exception as e:
+        logger.error(f'Error while fetching product: {e}')
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    if old_product is None:
+        logger.info(f'Requested product was not found')
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    else:
+        try:
+            location = update_product(session=session,product_db=old_product, product_in= product_in)
+            return location
+        except Exception as e:
+            logger.error(f'Error while Updating location: {e}')
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
