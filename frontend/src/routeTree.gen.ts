@@ -22,7 +22,9 @@ import { Route as LayoutModstockRouteImport } from './routes/_layout/modstock'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
 import { Route as LayoutSalesIndexRouteImport } from './routes/_layout/sales/index'
+import { Route as LayoutProductsIndexRouteImport } from './routes/_layout/products/index'
 import { Route as LayoutAdminIndexRouteImport } from './routes/_layout/admin/index'
+import { Route as LayoutProductsAdminRouteImport } from './routes/_layout/products/admin'
 import { Route as LayoutAdminLocationsLocationIdUsersRouteImport } from './routes/_layout/admin/locations/$locationId/users'
 
 const SignupRoute = SignupRouteImport.update({
@@ -89,9 +91,19 @@ const LayoutSalesIndexRoute = LayoutSalesIndexRouteImport.update({
   path: '/sales/',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutProductsIndexRoute = LayoutProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutAdminIndexRoute = LayoutAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutProductsAdminRoute = LayoutProductsAdminRouteImport.update({
+  id: '/products/admin',
+  path: '/products/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutAdminLocationsLocationIdUsersRoute =
@@ -113,7 +125,9 @@ export interface FileRoutesByFullPath {
   '/reports': typeof LayoutReportsRoute
   '/restock': typeof LayoutRestockRoute
   '/settings': typeof LayoutSettingsRoute
+  '/products/admin': typeof LayoutProductsAdminRoute
   '/admin/': typeof LayoutAdminIndexRoute
+  '/products/': typeof LayoutProductsIndexRoute
   '/sales/': typeof LayoutSalesIndexRoute
   '/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
@@ -129,7 +143,9 @@ export interface FileRoutesByTo {
   '/restock': typeof LayoutRestockRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/products/admin': typeof LayoutProductsAdminRoute
   '/admin': typeof LayoutAdminIndexRoute
+  '/products': typeof LayoutProductsIndexRoute
   '/sales': typeof LayoutSalesIndexRoute
   '/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
@@ -147,7 +163,9 @@ export interface FileRoutesById {
   '/_layout/restock': typeof LayoutRestockRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/products/admin': typeof LayoutProductsAdminRoute
   '/_layout/admin/': typeof LayoutAdminIndexRoute
+  '/_layout/products/': typeof LayoutProductsIndexRoute
   '/_layout/sales/': typeof LayoutSalesIndexRoute
   '/_layout/admin/locations/$locationId/users': typeof LayoutAdminLocationsLocationIdUsersRoute
 }
@@ -165,7 +183,9 @@ export interface FileRouteTypes {
     | '/reports'
     | '/restock'
     | '/settings'
+    | '/products/admin'
     | '/admin/'
+    | '/products/'
     | '/sales/'
     | '/admin/locations/$locationId/users'
   fileRoutesByTo: FileRoutesByTo
@@ -181,7 +201,9 @@ export interface FileRouteTypes {
     | '/restock'
     | '/settings'
     | '/'
+    | '/products/admin'
     | '/admin'
+    | '/products'
     | '/sales'
     | '/admin/locations/$locationId/users'
   id:
@@ -198,7 +220,9 @@ export interface FileRouteTypes {
     | '/_layout/restock'
     | '/_layout/settings'
     | '/_layout/'
+    | '/_layout/products/admin'
     | '/_layout/admin/'
+    | '/_layout/products/'
     | '/_layout/sales/'
     | '/_layout/admin/locations/$locationId/users'
   fileRoutesById: FileRoutesById
@@ -304,11 +328,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSalesIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/products/': {
+      id: '/_layout/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof LayoutProductsIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/admin/': {
       id: '/_layout/admin/'
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof LayoutAdminIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/products/admin': {
+      id: '/_layout/products/admin'
+      path: '/products/admin'
+      fullPath: '/products/admin'
+      preLoaderRoute: typeof LayoutProductsAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/admin/locations/$locationId/users': {
@@ -329,7 +367,9 @@ interface LayoutRouteChildren {
   LayoutRestockRoute: typeof LayoutRestockRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutProductsAdminRoute: typeof LayoutProductsAdminRoute
   LayoutAdminIndexRoute: typeof LayoutAdminIndexRoute
+  LayoutProductsIndexRoute: typeof LayoutProductsIndexRoute
   LayoutSalesIndexRoute: typeof LayoutSalesIndexRoute
   LayoutAdminLocationsLocationIdUsersRoute: typeof LayoutAdminLocationsLocationIdUsersRoute
 }
@@ -342,7 +382,9 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutRestockRoute: LayoutRestockRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutProductsAdminRoute: LayoutProductsAdminRoute,
   LayoutAdminIndexRoute: LayoutAdminIndexRoute,
+  LayoutProductsIndexRoute: LayoutProductsIndexRoute,
   LayoutSalesIndexRoute: LayoutSalesIndexRoute,
   LayoutAdminLocationsLocationIdUsersRoute:
     LayoutAdminLocationsLocationIdUsersRoute,

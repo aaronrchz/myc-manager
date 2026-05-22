@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LocationsReadLocatiosData, LocationsReadLocatiosResponse, LocationsReadPublicLocationData, LocationsReadPublicLocationResponse, LocationsUpdateLocationEndpointData, LocationsUpdateLocationEndpointResponse, LocationsDeleteLocationEndpointData, LocationsDeleteLocationEndpointResponse, LocationsReadAccsesibleLocationsResponse, LocationsCreateLocationEndpointData, LocationsCreateLocationEndpointResponse, LocationsAccessFetchAllUserAccessLocationsData, LocationsAccessFetchAllUserAccessLocationsResponse, LocationsAccessGiveUserLocationAccessData, LocationsAccessGiveUserLocationAccessResponse, LocationsAccessFetchAllUserAccessSingleLocationData, LocationsAccessFetchAllUserAccessSingleLocationResponse, LocationsAccessRevokeUserLocationAccessData, LocationsAccessRevokeUserLocationAccessResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LocationsReadLocatiosData, LocationsReadLocatiosResponse, LocationsReadPublicLocationData, LocationsReadPublicLocationResponse, LocationsUpdateLocationEndpointData, LocationsUpdateLocationEndpointResponse, LocationsDeleteLocationEndpointData, LocationsDeleteLocationEndpointResponse, LocationsReadAccsesibleLocationsResponse, LocationsCreateLocationEndpointData, LocationsCreateLocationEndpointResponse, LocationsAccessFetchAllUserAccessLocationsData, LocationsAccessFetchAllUserAccessLocationsResponse, LocationsAccessGiveUserLocationAccessData, LocationsAccessGiveUserLocationAccessResponse, LocationsAccessFetchAllUserAccessSingleLocationData, LocationsAccessFetchAllUserAccessSingleLocationResponse, LocationsAccessRevokeUserLocationAccessData, LocationsAccessRevokeUserLocationAccessResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, ProductsReadProductListData, ProductsReadProductListResponse, ProductsReadPublicProductListData, ProductsReadPublicProductListResponse, ProductsReadSinglePublicProductDataData, ProductsReadSinglePublicProductDataResponse, ProductsReadSinglePublicProductData1Data, ProductsReadSinglePublicProductData1Response, ProductsRegisterSingleProductData, ProductsRegisterSingleProductResponse, ProductsRegisterBatchProductsData, ProductsRegisterBatchProductsResponse, ProductsUpdateProductCatalogData, ProductsUpdateProductCatalogResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class ItemsService {
     /**
@@ -444,6 +444,170 @@ export class PrivateService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/private/users/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class ProductsService {
+    /**
+     * Read Product List
+     * Reads All the products
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns Product Successful Response
+     * @throws ApiError
+     */
+    public static readProductList(data: ProductsReadProductListData = {}): CancelablePromise<ProductsReadProductListResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/products/',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Public Product List
+     * Read all the product catalog
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns ProductPublic Successful Response
+     * @throws ApiError
+     */
+    public static readPublicProductList(data: ProductsReadPublicProductListData = {}): CancelablePromise<ProductsReadPublicProductListResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/products/public',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Single Public Product Data
+     * fetch single public product data, by id, sku or barcaode
+     * @param data The data for the request.
+     * @param data.id
+     * @param data.sku
+     * @param data.barcode
+     * @returns ProductPublic Successful Response
+     * @throws ApiError
+     */
+    public static readSinglePublicProductData(data: ProductsReadSinglePublicProductDataData = {}): CancelablePromise<ProductsReadSinglePublicProductDataResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/products/public/single',
+            query: {
+                id: data.id,
+                sku: data.sku,
+                barcode: data.barcode
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Single Public Product Data
+     * fetch single product for administration by id, sku or barcode
+     * @param data The data for the request.
+     * @param data.id
+     * @param data.sku
+     * @param data.barcode
+     * @returns Product Successful Response
+     * @throws ApiError
+     */
+    public static readSinglePublicProductData1(data: ProductsReadSinglePublicProductData1Data = {}): CancelablePromise<ProductsReadSinglePublicProductData1Response> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/products/single',
+            query: {
+                id: data.id,
+                sku: data.sku,
+                barcode: data.barcode
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Register Single Product
+     * Register a single product, if sku not provided, it will be auto generated with the next format: PROD-00000
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns Product Successful Response
+     * @throws ApiError
+     */
+    public static registerSingleProduct(data: ProductsRegisterSingleProductData): CancelablePromise<ProductsRegisterSingleProductResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/products/create',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Register Batch Products
+     * Register a batch of products:
+     * if product has no sku then it will be autogenerated: PROD-00000
+     * if first_fail is true then the registration will stop and the operation will be canceled else the endpoint will return object BadProducts
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns Product Successful Response
+     * @throws ApiError
+     */
+    public static registerBatchProducts(data: ProductsRegisterBatchProductsData): CancelablePromise<ProductsRegisterBatchProductsResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/products/create/batch',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Product Catalog
+     * Update Exisiting product
+     * @param data The data for the request.
+     * @param data.id
+     * @param data.requestBody
+     * @returns Product Successful Response
+     * @throws ApiError
+     */
+    public static updateProductCatalog(data: ProductsUpdateProductCatalogData): CancelablePromise<ProductsUpdateProductCatalogResponse> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/v1/products/{id}',
+            path: {
+                id: data.id
+            },
             body: data.requestBody,
             mediaType: 'application/json',
             errors: {

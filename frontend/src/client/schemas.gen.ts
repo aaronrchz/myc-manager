@@ -338,6 +338,270 @@ export const PrivateUserCreateSchema = {
     title: 'PrivateUserCreate'
 } as const;
 
+export const ProductSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 128,
+            minLength: 8,
+            title: 'Name'
+        },
+        sku: {
+            type: 'string',
+            maxLength: 20,
+            minLength: 3,
+            title: 'Sku'
+        },
+        barcode: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 43
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Barcode'
+        },
+        brand: {
+            type: 'string',
+            title: 'Brand',
+            default: 'Generic'
+        },
+        unit_price: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Unit Price'
+        },
+        unit: {
+            '$ref': '#/components/schemas/UnitType'
+        },
+        minimum_stock: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Minimum Stock'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['name', 'sku', 'unit_price', 'unit', 'minimum_stock'],
+    title: 'Product'
+} as const;
+
+export const ProductCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 128,
+            minLength: 8,
+            title: 'Name'
+        },
+        sku: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 20,
+                    minLength: 3
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Sku'
+        },
+        barcode: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 43
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Barcode'
+        },
+        brand: {
+            type: 'string',
+            title: 'Brand',
+            default: 'Generic'
+        },
+        unit_price: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)'
+                }
+            ],
+            title: 'Unit Price'
+        },
+        unit: {
+            '$ref': '#/components/schemas/UnitType'
+        },
+        minimum_stock: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)'
+                }
+            ],
+            title: 'Minimum Stock'
+        }
+    },
+    type: 'object',
+    required: ['name', 'unit_price', 'unit', 'minimum_stock'],
+    title: 'ProductCreate'
+} as const;
+
+export const ProductPublicSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 128,
+            minLength: 8,
+            title: 'Name'
+        },
+        sku: {
+            type: 'string',
+            maxLength: 20,
+            minLength: 3,
+            title: 'Sku'
+        },
+        barcode: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 43
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Barcode'
+        },
+        brand: {
+            type: 'string',
+            title: 'Brand',
+            default: 'Generic'
+        },
+        unit_price: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Unit Price'
+        },
+        unit: {
+            '$ref': '#/components/schemas/UnitType'
+        },
+        minimum_stock: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Minimum Stock'
+        }
+    },
+    type: 'object',
+    required: ['name', 'sku', 'unit_price', 'unit', 'minimum_stock'],
+    title: 'ProductPublic'
+} as const;
+
+export const ProductUpdateSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 128,
+                    minLength: 8
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        barcode: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 43
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Barcode'
+        },
+        brand: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Brand'
+        },
+        unit_price: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unit Price'
+        },
+        unit: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/UnitType'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        minimum_stock: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Minimum Stock'
+        }
+    },
+    type: 'object',
+    title: 'ProductUpdate'
+} as const;
+
 export const TokenSchema = {
     properties: {
         access_token: {
@@ -353,6 +617,12 @@ export const TokenSchema = {
     type: 'object',
     required: ['access_token'],
     title: 'Token'
+} as const;
+
+export const UnitTypeSchema = {
+    type: 'string',
+    enum: ['Pz', 'Kg', 'L', 'M'],
+    title: 'UnitType'
 } as const;
 
 export const UpdatePasswordSchema = {

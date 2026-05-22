@@ -4,7 +4,8 @@ import {
   BadgeDollarSign, 
   Warehouse, 
   ChartNoAxesCombined,
-  ArrowRight
+  ArrowRight,
+  Blocks
 } from "lucide-react"
 import useAuth from "@/hooks/useAuth"
 
@@ -36,13 +37,31 @@ function Dashboard() {
         </p>
       </div>
 
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+
+         <ActionCard
+            title="Consultar Productos"
+            description="Consulta el catalogo de productos"
+            icon={Package}
+            onAction={() => navigate({ to: "/products" })}
+          />
+
+        {hasPerm("Administrar Catalogos") && (
+          <ActionCard
+            title="Inventario"
+            description="Consulta existencias y ubicación de productos en tiempo real."
+            icon={Blocks}
+            onAction={() => navigate({ to: "/products/admin" })}
+          />
+        )}
+
         {/* Card: Consulta de Inventario - Casi siempre pública o nivel básico */}
         {hasPerm("Consultar inventario") && (
           <ActionCard
             title="Inventario"
             description="Consulta existencias y ubicación de productos en tiempo real."
-            icon={Package}
+            icon={Blocks}
             onAction={() => navigate({ to: "/items" })}
           />
         )}

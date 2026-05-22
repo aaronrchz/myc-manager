@@ -1,4 +1,13 @@
-import { BadgeDollarSign, Blocks, ChartNoAxesCombined, ClipboardPlus, Home, Package, Users, Warehouse } from "lucide-react"
+import { BadgeDollarSign,
+         Blocks,
+         ChartNoAxesCombined,
+         ClipboardPlus,
+         Home,
+         Package,
+         Users,
+         Warehouse,
+         PackageSearch,
+        PackagePlus} from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
@@ -14,6 +23,17 @@ import { User } from "./User"
 
 const baseItems: Item[] = [
   { icon: Home, title: "Landing", path: "/" },
+  { 
+    icon: PackageSearch, 
+    title: "Consultar Productos", 
+    path: "/products/",
+  },
+  {
+    icon: PackagePlus,
+    title: "Administrar Catalogo de productos",
+    path: "/products/admin",
+    permission:"Administrar Catalogos"
+  },
   { 
     icon: Blocks,
     title: "Consulta Inventario", 
@@ -50,6 +70,7 @@ const baseItems: Item[] = [
     path: "/reports",
     permission: "Generar Reportes"
   },
+  
 ]
 
 export function AppSidebar() {

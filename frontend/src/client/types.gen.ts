@@ -74,10 +74,53 @@ export type PrivateUserCreate = {
     is_verified?: boolean;
 };
 
+export type Product = {
+    name: string;
+    sku: string;
+    barcode?: (string | null);
+    brand?: string;
+    unit_price: string;
+    unit: UnitType;
+    minimum_stock: string;
+    id?: string;
+    created_at?: string;
+};
+
+export type ProductCreate = {
+    name: string;
+    sku?: (string | null);
+    barcode?: (string | null);
+    brand?: string;
+    unit_price: (number | string);
+    unit: UnitType;
+    minimum_stock: (number | string);
+};
+
+export type ProductPublic = {
+    name: string;
+    sku: string;
+    barcode?: (string | null);
+    brand?: string;
+    unit_price: string;
+    unit: UnitType;
+    minimum_stock: string;
+};
+
+export type ProductUpdate = {
+    name?: (string | null);
+    barcode?: (string | null);
+    brand?: (string | null);
+    unit_price?: (number | string | null);
+    unit?: (UnitType | null);
+    minimum_stock?: (number | string | null);
+};
+
 export type Token = {
     access_token: string;
     token_type?: string;
 };
+
+export type UnitType = 'Pz' | 'Kg' | 'L' | 'M';
 
 export type UpdatePassword = {
     current_password: string;
@@ -275,6 +318,55 @@ export type PrivateCreateUserData = {
 };
 
 export type PrivateCreateUserResponse = (UserPublic);
+
+export type ProductsReadProductListData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type ProductsReadProductListResponse = (Array<Product>);
+
+export type ProductsReadPublicProductListData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type ProductsReadPublicProductListResponse = (Array<ProductPublic>);
+
+export type ProductsReadSinglePublicProductDataData = {
+    barcode?: (string | null);
+    id?: (string | null);
+    sku?: (string | null);
+};
+
+export type ProductsReadSinglePublicProductDataResponse = (ProductPublic);
+
+export type ProductsReadSinglePublicProductData1Data = {
+    barcode?: (string | null);
+    id?: (string | null);
+    sku?: (string | null);
+};
+
+export type ProductsReadSinglePublicProductData1Response = (Product);
+
+export type ProductsRegisterSingleProductData = {
+    requestBody: ProductCreate;
+};
+
+export type ProductsRegisterSingleProductResponse = (Product);
+
+export type ProductsRegisterBatchProductsData = {
+    requestBody: Array<ProductCreate>;
+};
+
+export type ProductsRegisterBatchProductsResponse = (Array<Product>);
+
+export type ProductsUpdateProductCatalogData = {
+    id: string;
+    requestBody: ProductUpdate;
+};
+
+export type ProductsUpdateProductCatalogResponse = (Product);
 
 export type UsersReadUsersData = {
     limit?: number;
