@@ -19,7 +19,7 @@ from app.crud import (fetch_products,
                       update_product)
 from app.utils import generate_product_sku
 
-router = APIRouter(prefix="/products", tags=["producs","catalog"])
+router = APIRouter(prefix="/products", tags=["products"])
 logger = logging.getLogger(__name__)
 
 @router.get(path="/", response_model=list[Product])
