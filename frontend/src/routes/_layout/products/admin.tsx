@@ -1,12 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
+import ProductsTableAdmin from "@/components/Admin/ProductsTableAdmin"
 
 export const Route = createFileRoute("/_layout/products/admin")({
-  component: () => (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold">Módulo de administracion de productos</h1>
-      <p>Esta es una ruta placeholder.</p>
-    </div>
-  ),
+  component: ProductsAdmin,
   beforeLoad:async ({ context, location}) => {
     const user = context.auth.user
     const isLoading = context.auth.isLoading
@@ -19,7 +15,7 @@ export const Route = createFileRoute("/_layout/products/admin")({
         search: { redirect: location.href},
       })
     }
-    const canAccess = user.is_superuser || user.permissions?.includes("Ventas")
+    const canAccess = user.is_superuser || user.permissions?.includes("Administrar Catalogos")
     
     if(!canAccess){
       throw redirect ({
@@ -28,3 +24,11 @@ export const Route = createFileRoute("/_layout/products/admin")({
     }
   },
 })
+
+function ProductsAdmin(){
+    return(
+    <div className="p-4">
+      <ProductsTableAdmin/>
+    </div>
+    )
+}

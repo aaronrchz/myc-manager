@@ -71,6 +71,52 @@ export const HTTPValidationErrorSchema = {
     title: 'HTTPValidationError'
 } as const;
 
+export const InventoryPublicWithRelationsSchema = {
+    properties: {
+        product_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Product Id'
+        },
+        location_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Location Id'
+        },
+        quantity: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Quantity'
+        },
+        lot: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lot'
+        },
+        product_name: {
+            type: 'string',
+            title: 'Product Name'
+        },
+        product_sku: {
+            type: 'string',
+            title: 'Product Sku'
+        },
+        location_name: {
+            type: 'string',
+            title: 'Location Name'
+        }
+    },
+    type: 'object',
+    required: ['product_id', 'location_id', 'quantity', 'lot', 'product_name', 'product_sku', 'location_name'],
+    title: 'InventoryPublicWithRelations'
+} as const;
+
 export const ItemCreateSchema = {
     properties: {
         title: {
@@ -295,6 +341,135 @@ export const MessageSchema = {
     title: 'Message'
 } as const;
 
+export const MovementCreateSchema = {
+    properties: {
+        quantity: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)'
+                }
+            ],
+            title: 'Quantity'
+        },
+        invoice: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Invoice'
+        },
+        movement_type: {
+            '$ref': '#/components/schemas/MovementType'
+        },
+        movement_subtype: {
+            '$ref': '#/components/schemas/MovementReason'
+        },
+        observations: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Observations'
+        },
+        sku: {
+            type: 'string',
+            title: 'Sku'
+        },
+        location_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Location Id'
+        }
+    },
+    type: 'object',
+    required: ['quantity', 'invoice', 'movement_type', 'movement_subtype', 'observations', 'sku', 'location_id'],
+    title: 'MovementCreate'
+} as const;
+
+export const MovementPublicSchema = {
+    properties: {
+        quantity: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Quantity'
+        },
+        invoice: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Invoice'
+        },
+        movement_type: {
+            '$ref': '#/components/schemas/MovementType'
+        },
+        movement_subtype: {
+            '$ref': '#/components/schemas/MovementReason'
+        },
+        observations: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Observations'
+        },
+        sku: {
+            type: 'string',
+            title: 'Sku'
+        },
+        location_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Location Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        user_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'User Id'
+        }
+    },
+    type: 'object',
+    required: ['quantity', 'invoice', 'movement_type', 'movement_subtype', 'observations', 'sku', 'location_id', 'created_at', 'user_id'],
+    title: 'MovementPublic'
+} as const;
+
+export const MovementReasonSchema = {
+    type: 'string',
+    enum: ['Compra/Restock', 'Devolución de Cliente', 'Ajuste de Inventario (Entrada)', 'Venta', 'Mermas/Daños', 'Retiro de Proveedor', 'Ajuste de Inventario (Salida)'],
+    title: 'MovementReason'
+} as const;
+
+export const MovementTypeSchema = {
+    type: 'string',
+    enum: ['Entrada', 'Salida'],
+    title: 'MovementType'
+} as const;
+
 export const NewPasswordSchema = {
     properties: {
         token: {
@@ -311,6 +486,35 @@ export const NewPasswordSchema = {
     type: 'object',
     required: ['token', 'new_password'],
     title: 'NewPassword'
+} as const;
+
+export const POSSaleCreateSchema = {
+    properties: {
+        location_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Location Id'
+        },
+        payment_type: {
+            '$ref': '#/components/schemas/PaymentType'
+        },
+        items: {
+            items: {
+                '$ref': '#/components/schemas/ProductSaleInput'
+            },
+            type: 'array',
+            title: 'Items'
+        }
+    },
+    type: 'object',
+    required: ['location_id', 'payment_type', 'items'],
+    title: 'POSSaleCreate'
+} as const;
+
+export const PaymentTypeSchema = {
+    type: 'string',
+    enum: ['Efectivo', 'Débito', 'Crédito', 'Transferencia'],
+    title: 'PaymentType'
 } as const;
 
 export const PrivateUserCreateSchema = {
@@ -519,6 +723,42 @@ export const ProductPublicSchema = {
     title: 'ProductPublic'
 } as const;
 
+export const ProductSaleInputSchema = {
+    properties: {
+        sku: {
+            type: 'string',
+            title: 'Sku'
+        },
+        quantity: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Quantity'
+        },
+        unit_price: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Unit Price'
+        }
+    },
+    type: 'object',
+    required: ['sku', 'quantity', 'unit_price'],
+    title: 'ProductSaleInput'
+} as const;
+
 export const ProductUpdateSchema = {
     properties: {
         name: {
@@ -600,6 +840,42 @@ export const ProductUpdateSchema = {
     },
     type: 'object',
     title: 'ProductUpdate'
+} as const;
+
+export const SalePublicSchema = {
+    properties: {
+        subtotal: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Subtotal'
+        },
+        iva: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Iva'
+        },
+        payment_type: {
+            '$ref': '#/components/schemas/PaymentType'
+        },
+        total: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*(?:\\d{0,8}|(?=[\\d.]{1,11}0*$)\\d{0,8}\\.\\d{0,2}0*$)',
+            title: 'Total'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        }
+    },
+    type: 'object',
+    required: ['subtotal', 'iva', 'payment_type', 'total', 'created_at', 'id'],
+    title: 'SalePublic'
 } as const;
 
 export const TokenSchema = {

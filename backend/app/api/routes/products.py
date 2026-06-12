@@ -16,7 +16,7 @@ from app.crud import (fetch_products,
                       fetch_product,
                       create_product,
                       fetch_last_generated_product_sku,
-                      update_product)
+                      update_product, delete_product)
 from app.utils import generate_product_sku
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -144,11 +144,11 @@ def register_batch_products(session: SessionDep,
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED)
 
 
-@router.patch("/{id}", response_model=Product)
+@router.patch("/{id}")
 def update_product_catalog(session:SessionDep,
                             product_in: ProductUpdate,
                             current_user : CurrentUser,
-                            id: uuid.UUID ) -> Any:
+                            id: uuid.UUID ) -> Message:
     """
      Update Exisiting product
     """
@@ -171,3 +171,24 @@ def update_product_catalog(session:SessionDep,
         except Exception as e:
             logger.error(f'Error while Updating location: {e}')
             raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+@router.delete("/{id}", response_model=None)
+def delete_product_catalog(session:SessionDep,
+                            current_user : CurrentUser,
+                            id: uuid.UUID ) -> Any:
+    
+    if not current_user.is_superuser and check_permissions("Administrar Catalogos") is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+    try:
+        product  = fetch_product(session=session, id=id)
+    except Exception as e:
+        logger.error(f'Error whike fetching location: {e}')
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    if product is None:
+        logger.info(f'Requested location {id} was not found')
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    else: 
+        delete_product(session=session,db_product=product)
+        return Message(message=f'Location "{product.name}" was deleted')
+    

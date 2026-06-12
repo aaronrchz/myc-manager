@@ -1,12 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
+import AddStockForm from "@/components/Common/AddStockForm"
 
 export const Route = createFileRoute("/_layout/restock")({
-  component: () => (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold">Módulo de Restock</h1>
-      <p>Esta es una ruta placeholder.</p>
-    </div>
-  ),
+  component: RestockComponent,
    beforeLoad:({context, location}) => {
     const user = context.auth.user
 
@@ -25,3 +21,11 @@ export const Route = createFileRoute("/_layout/restock")({
     }
   },
 })
+
+function RestockComponent (){
+  return(
+    <div className="p-4">
+      <AddStockForm/>
+    </div>
+  )
+}

@@ -3,7 +3,33 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LocationsReadLocatiosData, LocationsReadLocatiosResponse, LocationsReadPublicLocationData, LocationsReadPublicLocationResponse, LocationsUpdateLocationEndpointData, LocationsUpdateLocationEndpointResponse, LocationsDeleteLocationEndpointData, LocationsDeleteLocationEndpointResponse, LocationsReadAccsesibleLocationsResponse, LocationsCreateLocationEndpointData, LocationsCreateLocationEndpointResponse, LocationsAccessFetchAllUserAccessLocationsData, LocationsAccessFetchAllUserAccessLocationsResponse, LocationsAccessGiveUserLocationAccessData, LocationsAccessGiveUserLocationAccessResponse, LocationsAccessFetchAllUserAccessSingleLocationData, LocationsAccessFetchAllUserAccessSingleLocationResponse, LocationsAccessRevokeUserLocationAccessData, LocationsAccessRevokeUserLocationAccessResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, ProductsReadProductListData, ProductsReadProductListResponse, ProductsReadPublicProductListData, ProductsReadPublicProductListResponse, ProductsReadSinglePublicProductDataData, ProductsReadSinglePublicProductDataResponse, ProductsReadSinglePublicProductData1Data, ProductsReadSinglePublicProductData1Response, ProductsRegisterSingleProductData, ProductsRegisterSingleProductResponse, ProductsRegisterBatchProductsData, ProductsRegisterBatchProductsResponse, ProductsUpdateProductCatalogData, ProductsUpdateProductCatalogResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { InventoryReadInventoryWithRelationsData, InventoryReadInventoryWithRelationsResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LocationsReadLocatiosData, LocationsReadLocatiosResponse, LocationsReadPublicLocationData, LocationsReadPublicLocationResponse, LocationsUpdateLocationEndpointData, LocationsUpdateLocationEndpointResponse, LocationsDeleteLocationEndpointData, LocationsDeleteLocationEndpointResponse, LocationsReadAccsesibleLocationsResponse, LocationsCreateLocationEndpointData, LocationsCreateLocationEndpointResponse, LocationsAccessFetchAllUserAccessLocationsData, LocationsAccessFetchAllUserAccessLocationsResponse, LocationsAccessGiveUserLocationAccessData, LocationsAccessGiveUserLocationAccessResponse, LocationsAccessFetchAllUserAccessSingleLocationData, LocationsAccessFetchAllUserAccessSingleLocationResponse, LocationsAccessRevokeUserLocationAccessData, LocationsAccessRevokeUserLocationAccessResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MovementsCreateInventoryMovementData, MovementsCreateInventoryMovementResponse, PrivateCreateUserData, PrivateCreateUserResponse, ProductsReadProductListData, ProductsReadProductListResponse, ProductsReadPublicProductListData, ProductsReadPublicProductListResponse, ProductsReadSinglePublicProductDataData, ProductsReadSinglePublicProductDataResponse, ProductsReadSinglePublicProductData1Data, ProductsReadSinglePublicProductData1Response, ProductsRegisterSingleProductData, ProductsRegisterSingleProductResponse, ProductsRegisterBatchProductsData, ProductsRegisterBatchProductsResponse, ProductsUpdateProductCatalogData, ProductsUpdateProductCatalogResponse, ProductsDeleteProductCatalogData, ProductsDeleteProductCatalogResponse, SalesCreatePosSaleData, SalesCreatePosSaleResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+
+export class InventoryService {
+    /**
+     * Read Inventory With Relations
+     * Retorna el inventario cruzado con nombres.
+     * Si no es superuser, se filtra estrictamente por las locaciones a las que el usuario tiene acceso.
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns InventoryPublicWithRelations Successful Response
+     * @throws ApiError
+     */
+    public static readInventoryWithRelations(data: InventoryReadInventoryWithRelationsData = {}): CancelablePromise<InventoryReadInventoryWithRelationsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/inventory/',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
 
 export class ItemsService {
     /**
@@ -431,6 +457,28 @@ export class LoginService {
     }
 }
 
+export class MovementsService {
+    /**
+     * Create Inventory Movement
+     * Endpoint dinámico que valida permisos cruzando el tipo y la razón del movimiento.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns MovementPublic Successful Response
+     * @throws ApiError
+     */
+    public static createInventoryMovement(data: MovementsCreateInventoryMovementData): CancelablePromise<MovementsCreateInventoryMovementResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/movements/register',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
 export class PrivateService {
     /**
      * Create User
@@ -598,7 +646,7 @@ export class ProductsService {
      * @param data The data for the request.
      * @param data.id
      * @param data.requestBody
-     * @returns Product Successful Response
+     * @returns Message Successful Response
      * @throws ApiError
      */
     public static updateProductCatalog(data: ProductsUpdateProductCatalogData): CancelablePromise<ProductsUpdateProductCatalogResponse> {
@@ -608,6 +656,48 @@ export class ProductsService {
             path: {
                 id: data.id
             },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Product Catalog
+     * @param data The data for the request.
+     * @param data.id
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static deleteProductCatalog(data: ProductsDeleteProductCatalogData): CancelablePromise<ProductsDeleteProductCatalogResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/products/{id}',
+            path: {
+                id: data.id
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class SalesService {
+    /**
+     * Create Pos Sale
+     * Procesa un carrito de ventas traduciendo errores de dominio a respuestas HTTP.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns SalePublic Successful Response
+     * @throws ApiError
+     */
+    public static createPosSale(data: SalesCreatePosSaleData): CancelablePromise<SalesCreatePosSaleResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/sales/',
             body: data.requestBody,
             mediaType: 'application/json',
             errors: {

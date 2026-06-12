@@ -261,7 +261,7 @@ class MovementBase(SQLModel):
     observations: str | None
 
 class MovementCreate(MovementBase):
-    product_id: uuid.UUID
+    sku: str
     location_id:uuid.UUID
 
 class MovementUpdate(SQLModel):

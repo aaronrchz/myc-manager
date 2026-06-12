@@ -1,13 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
+import InventoryModifyPage from "@/components/Admin/InventoryModifyPage"
 
 export const Route = createFileRoute("/_layout/modstock")({
-  component: () => (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold">Módulo de Modificacion de inventario</h1>
-      <p>Esta es una ruta placeholder.</p>
-    </div>
-  ),
-  beforeLoad:({context, location}) => {
+  component: InventoryTable ,
+   beforeLoad:({context, location}) => {
     const user = context.auth.user
 
     if (!user){
@@ -16,7 +12,7 @@ export const Route = createFileRoute("/_layout/modstock")({
         search: { redirect: location.href},
       })
     }
-    const canAccess = user.is_superuser || user.permissions?.includes("Modificar inventario")
+    const canAccess = user.is_superuser || user.permissions?.includes("Generar Reportes")
     
     if(!canAccess){
       throw redirect ({
@@ -25,3 +21,11 @@ export const Route = createFileRoute("/_layout/modstock")({
     }
   },
 })
+
+function InventoryTable () {
+    return(
+    <div className="p-4">
+      <InventoryModifyPage/>
+    </div>
+    )
+}

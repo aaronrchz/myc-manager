@@ -13,6 +13,16 @@ export type HTTPValidationError = {
     detail?: Array<ValidationError>;
 };
 
+export type InventoryPublicWithRelations = {
+    product_id: string;
+    location_id: string;
+    quantity: string;
+    lot: (string | null);
+    product_name: string;
+    product_sku: string;
+    location_name: string;
+};
+
 export type ItemCreate = {
     title: string;
     description?: (string | null);
@@ -62,9 +72,43 @@ export type Message = {
     message: string;
 };
 
+export type MovementCreate = {
+    quantity: (number | string);
+    invoice: (string | null);
+    movement_type: MovementType;
+    movement_subtype: MovementReason;
+    observations: (string | null);
+    sku: string;
+    location_id: string;
+};
+
+export type MovementPublic = {
+    quantity: string;
+    invoice: (string | null);
+    movement_type: MovementType;
+    movement_subtype: MovementReason;
+    observations: (string | null);
+    sku: string;
+    location_id: string;
+    created_at: string;
+    user_id: string;
+};
+
+export type MovementReason = 'Compra/Restock' | 'Devolución de Cliente' | 'Ajuste de Inventario (Entrada)' | 'Venta' | 'Mermas/Daños' | 'Retiro de Proveedor' | 'Ajuste de Inventario (Salida)';
+
+export type MovementType = 'Entrada' | 'Salida';
+
 export type NewPassword = {
     token: string;
     new_password: string;
+};
+
+export type PaymentType = 'Efectivo' | 'Débito' | 'Crédito' | 'Transferencia';
+
+export type POSSaleCreate = {
+    location_id: string;
+    payment_type: PaymentType;
+    items: Array<ProductSaleInput>;
 };
 
 export type PrivateUserCreate = {
@@ -106,6 +150,12 @@ export type ProductPublic = {
     minimum_stock: string;
 };
 
+export type ProductSaleInput = {
+    sku: string;
+    quantity: (number | string);
+    unit_price: (number | string);
+};
+
 export type ProductUpdate = {
     name?: (string | null);
     barcode?: (string | null);
@@ -113,6 +163,15 @@ export type ProductUpdate = {
     unit_price?: (number | string | null);
     unit?: (UnitType | null);
     minimum_stock?: (number | string | null);
+};
+
+export type SalePublic = {
+    subtotal: string;
+    iva: string;
+    payment_type: PaymentType;
+    total: string;
+    created_at: string;
+    id: string;
 };
 
 export type Token = {
@@ -192,6 +251,13 @@ export type ValidationError = {
         [key: string]: unknown;
     };
 };
+
+export type InventoryReadInventoryWithRelationsData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type InventoryReadInventoryWithRelationsResponse = (Array<InventoryPublicWithRelations>);
 
 export type ItemsReadItemsData = {
     limit?: number;
@@ -313,6 +379,12 @@ export type LoginRecoverPasswordHtmlContentData = {
 
 export type LoginRecoverPasswordHtmlContentResponse = (string);
 
+export type MovementsCreateInventoryMovementData = {
+    requestBody: MovementCreate;
+};
+
+export type MovementsCreateInventoryMovementResponse = (MovementPublic);
+
 export type PrivateCreateUserData = {
     requestBody: PrivateUserCreate;
 };
@@ -366,7 +438,19 @@ export type ProductsUpdateProductCatalogData = {
     requestBody: ProductUpdate;
 };
 
-export type ProductsUpdateProductCatalogResponse = (Product);
+export type ProductsUpdateProductCatalogResponse = (Message);
+
+export type ProductsDeleteProductCatalogData = {
+    id: string;
+};
+
+export type ProductsDeleteProductCatalogResponse = (unknown);
+
+export type SalesCreatePosSaleData = {
+    requestBody: POSSaleCreate;
+};
+
+export type SalesCreatePosSaleResponse = (SalePublic);
 
 export type UsersReadUsersData = {
     limit?: number;

@@ -49,8 +49,8 @@ function Dashboard() {
 
         {hasPerm("Administrar Catalogos") && (
           <ActionCard
-            title="Inventario"
-            description="Consulta existencias y ubicación de productos en tiempo real."
+            title="Administrar Catalogos"
+            description="Administra los productos existentes"
             icon={Blocks}
             onAction={() => navigate({ to: "/products/admin" })}
           />
@@ -62,11 +62,10 @@ function Dashboard() {
             title="Inventario"
             description="Consulta existencias y ubicación de productos en tiempo real."
             icon={Blocks}
-            onAction={() => navigate({ to: "/items" })}
+            onAction={() => navigate({ to: "/inventory" })}
           />
         )}
 
-        {/* Card: Consulta de Inventario - Casi siempre pública o nivel básico */}
         {hasPerm("Restock") && (
           <ActionCard
             title="Registrar entrada de inventario"

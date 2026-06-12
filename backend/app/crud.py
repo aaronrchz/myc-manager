@@ -20,7 +20,24 @@ from app.models import (Item,
                         ProductCreate,
                         ProductUpdate,
                         ProductPublic,
+                        InventoryCreate,
+                        Inventory,
+                        InventoryPublic,
+                        InventoryUpdate,
+                        Movement,
+                        MovementCreate,
+                        MovementPublic,
+                        MovementUpdate,
+                        Sale,
+                        SaleItem,
+                        Inventory,
+                        MovementType,
+                        MovementReason
                         )
+
+from app.schemas import POSSaleCreate, InventoryPublicWithRelations
+from app.errors import InsufficientStockError, BusinessLogicError
+from decimal import Decimal
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -277,6 +294,233 @@ def fetch_last_generated_product_sku(*, session: Session,)-> str | None:
     .limit(1)
     )
 
-    sku = session.exec(statement)
+    sku = session.exec(statement).first()
 
     return sku
+
+#inventory
+def fetch_inventory_list(*, session: Session, skip: int = 0, limit: int = 100) -> list[Inventory]:
+    statement = select(Inventory).offset(skip).limit(limit)
+    return session.exec(statement).all()
+
+def fetch_single_inventory_stock(*, session: Session, product_id: uuid.UUID, location_id: uuid.UUID) -> Inventory | None:
+    """
+    Busca un registro de stock específico usando la llave compuesta (Producto + Locación).
+    """
+    statement = select(Inventory).where(
+        Inventory.product_id == product_id,
+        Inventory.location_id == location_id
+    )
+    return session.exec(statement).first()
+
+def create_or_update_inventory_stock(
+    *, session: Session, inventory_in: InventoryCreate, created_by: uuid.UUID
+) -> Inventory:
+    """
+    Función inteligente (Upsert) para Inventario.
+    Si el producto ya tiene stock en esa zona, se actualiza/acumula. Si no, se crea la fila inicial.
+    """
+    inventory_db = fetch_single_inventory_stock(
+        session=session, 
+        product_id=inventory_in.product_id, 
+        location_id=inventory_in.location_id
+    )
+    
+    if inventory_db:
+        # Si ya existe, actualizamos los datos pasados (como el lote o re-escribir cantidad neta si es un ajuste directo)
+        update_data = inventory_in.model_dump(exclude_unset=True)
+        inventory_db.sqlmodel_update(update_data)
+    else:
+        # Si no existe, instanciamos la fila primaria compuesta
+        inventory_db = Inventory.model_validate(inventory_in, update={"created_by": created_by})
+        
+    session.add(inventory_db)
+    session.commit()
+    session.refresh(inventory_db)
+    return inventory_db
+
+#movement
+def fetch_movements(*, session: Session, skip: int = 0, limit: int = 100) -> list[Movement]:
+    statement = select(Movement).order_by(Movement.created_at.desc()).offset(skip).limit(limit)
+    return session.exec(statement).all()
+
+def fetch_movement_by_id(*, session: Session, movement_id: uuid.UUID) -> Movement | None:
+    statement = select(Movement).where(Movement.id == movement_id)
+    return session.exec(statement).first()
+
+def fetch_movements_by_product(*, session: Session, product_id: uuid.UUID) -> list[Movement]:
+    statement = select(Movement).where(Movement.product_id == product_id).order_by(Movement.created_at.desc())
+    return session.exec(statement).all()
+
+def register_stock_movement(
+    *, 
+    session: Session, 
+    movement_in: MovementCreate, 
+    product_id: uuid.UUID, # <-- Añadimos el parámetro formalmente aquí
+    user_id: uuid.UUID
+) -> Movement:
+    """
+    Registra el log/histórico del movimiento en el sistema mapeando el ID interno resuelto.
+    """
+    # Validamos el modelo final de la BD inyectando los datos de auditoría de manera limpia
+    movement_db = Movement.model_validate(
+        movement_in, 
+        update={"user_id": user_id, "product_id": product_id},
+        strict=False  # Le dice a Pydantic que ignore de forma segura el campo 'sku' del esquema de entrada
+    )
+    
+    session.add(movement_db)
+    session.commit()
+    session.refresh(movement_db)
+    return movement_db
+
+def fetch_inventory_with_relations(*, session: Session, skip: int = 0, limit: int = 100, user_id: uuid.UUID | None= None, fetch_all: bool = False) -> list[InventoryPublicWithRelations]:
+    """
+    Trae el inventario cruzando los nombres de productos y locaciones para la UI.
+    """
+    statement = (
+        select(
+            Inventory.product_id,
+            Inventory.location_id,
+            Inventory.quantity,
+            Inventory.lot,
+            Product.name.label("product_name"),
+            Product.sku.label("product_sku"),
+            Location.name.label("location_name")
+        )
+        .join(Product, Inventory.product_id == Product.id)
+        .join(Location, Inventory.location_id == Location.id)
+    )
+
+    if not fetch_all and user_id is not None:
+        statement = statement.join(
+            UserLocationAccess,
+            (Inventory.location_id == UserLocationAccess.location_id) & 
+            (UserLocationAccess.user_id == user_id)
+        )
+
+    statement = statement.offset(skip).limit(limit)
+    results = session.exec(statement).all()
+    
+    return [InventoryPublicWithRelations.model_validate(r) for r in results]
+
+
+# does the same as get_user_specific_location_access but whit boolean filter
+def check_user_location_access(*, session: Session, user_id: uuid.UUID, location_id: uuid.UUID) -> bool:
+    """
+    Verifica si un usuario específico tiene acceso asignado a una locación.
+    """
+    statement = select(UserLocationAccess).where(
+        UserLocationAccess.user_id == user_id,
+        UserLocationAccess.location_id == location_id
+    )
+    result = session.exec(statement).first()
+    return result is not None
+
+def process_pos_sale(*, session: Session, sale_data: POSSaleCreate, current_user_id: uuid.UUID) -> Sale:
+    """
+    Registra de forma atómica una venta desde el POS usando SKUs.
+    Traduce internamente los SKUs a IDs de producto de uso interno.
+    """
+    running_subtotal = Decimal("0.00")
+    
+    # Diccionario temporal para guardar la traducción SKU -> Product y no golpear la BD de más
+    resolved_products: dict[str, Product] = {}
+    
+    # 1. Validar existencia de productos por SKU y revisar Stock disponible
+    for item in sale_data.items:
+        # Buscar el producto interno mediante el SKU público
+        product = session.exec(
+            select(Product).where(Product.sku == item.sku)
+        ).first()
+        
+        if not product:
+            raise BusinessLogicError(
+                detail=f"El código/SKU '{item.sku}' no corresponde a ningún producto registrado."
+            )
+        
+        # Guardamos el producto resuelto para usarlo en el paso de inserción
+        resolved_products[item.sku] = product
+        
+        # Buscar existencias en la locación usando el ID interno del producto hallado
+        inventory_record = session.exec(
+            select(Inventory).where(
+                Inventory.product_id == product.id,
+                Inventory.location_id == sale_data.location_id
+            )
+        ).first()
+        
+        current_qty = inventory_record.quantity if inventory_record else Decimal("0.00")
+        
+        if current_qty < item.quantity:
+            raise InsufficientStockError(
+                product_name=product.name, 
+                requested=float(item.quantity), 
+                available=float(current_qty)
+            )
+            
+    # 2. Inicializar el maestro de la Venta
+    db_sale = Sale(
+        user_id=current_user_id,
+        payment_type=sale_data.payment_type,
+        subtotal=Decimal("0.00"),
+        iva=Decimal("0.00"),
+        total=Decimal("0.00")
+    )
+    session.add(db_sale)
+    session.flush() 
+
+    # 3. Descargar inventario y armar las filas del ticket
+    for item in sale_data.items:
+        product = resolved_products[item.sku] # Recuperamos el objeto del diccionario
+        
+        # Descontar stock
+        inventory_record = session.exec(
+            select(Inventory).where(
+                Inventory.product_id == product.id,
+                Inventory.location_id == sale_data.location_id
+            )
+        ).one()
+        
+        inventory_record.quantity -= item.quantity
+        session.add(inventory_record)
+        
+        # Generar movimiento de salida física (usa el ID interno)
+        db_movement = Movement(
+            product_id=product.id,
+            location_id=sale_data.location_id,
+            quantity=item.quantity,
+            movement_type=MovementType.OUTPUT,
+            movement_subtype=MovementReason.SALE,
+            invoice=f"TICKET-{str(db_sale.id)[:8].upper()}",
+            observations=f"Venta POS procesada por usuario {current_user_id}",
+            user_id=current_user_id
+        )
+        session.add(db_movement)
+        session.flush() 
+
+        # Crear el renglón de la venta
+        db_sale_item = SaleItem(
+            sale_id=db_sale.id,
+            product_id=product.id,
+            movement_id=db_movement.id,
+            unit_price_at_sale=item.unit_price
+        )
+        session.add(db_sale_item)
+        
+        running_subtotal += item.unit_price * item.quantity
+
+    # 4. Impuestos y totales financieros
+    iva_rate = Decimal("0.16")
+    calculated_iva = running_subtotal * iva_rate
+    calculated_total = running_subtotal + calculated_iva
+
+    db_sale.subtotal = running_subtotal
+    db_sale.iva = calculated_iva
+    db_sale.total = calculated_total
+    
+    session.add(db_sale)
+    session.commit()
+    session.refresh(db_sale)
+    
+    return db_sale

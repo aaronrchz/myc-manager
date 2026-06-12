@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
-import { useState, useEffect } from "react"
-import { LocationsService, Location} from "@/client"
+import POSPage from "@/components/Common/POSPage"
 
 export const Route = createFileRoute("/_layout/sales/")({
   component: SalesIndex,
@@ -26,7 +25,7 @@ export const Route = createFileRoute("/_layout/sales/")({
   },
 })
 
-function SalesIndex () {
+/*function SalesIndex () {
 
 
   const [isLoading, setIsLoading] = useState<boolean>(true)
@@ -76,4 +75,12 @@ function SalesIndex () {
     </div>
   )
 
+}*/
+
+function SalesIndex () {
+  return(
+    <div>
+      <POSPage/>
+    </div>
+  )
 }

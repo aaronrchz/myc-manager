@@ -1,9 +1,11 @@
+import * as React from "react"
 import {
   type ColumnDef,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   useReactTable,
+  getFilteredRowModel,
 } from "@tanstack/react-table"
 import {
   ChevronLeft,
@@ -20,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -38,15 +41,31 @@ export function DataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
+  const [globalFilter, setGlobalFilter] = React.useState("")
   const table = useReactTable({
     data,
     columns,
+    state: {
+      globalFilter,
+    },
+    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
   })
 
   return (
+    
     <div className="flex flex-col gap-4">
+      {/* 5. BARRA DE BÚSQUEDA INTERACTIVA */}
+      <div className="flex items-center">
+        <Input
+          placeholder="Buscar"
+          value={globalFilter ?? ""}
+          onChange={(event) => setGlobalFilter(event.target.value)}
+          className="max-w-sm bg-transparent border-slate-800 placeholder:text-muted-foreground"
+        />
+      </div>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

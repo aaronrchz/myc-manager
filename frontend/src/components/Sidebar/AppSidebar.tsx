@@ -37,7 +37,7 @@ const baseItems: Item[] = [
   { 
     icon: Blocks,
     title: "Consulta Inventario", 
-    path: "/items", 
+    path: "/inventory/", 
     permission: "Consultar inventario" 
   },
   { 

@@ -130,7 +130,7 @@ def generate_product_sku(last_sku: str | None) ->str:
     try:
         prefix, number_str = last_sku.split("-")
         next_number = int(number_str) + 1
-        return f"{prefix}-{next_number:05d}"
+        return f"{prefix}-{next_number:06d}"
     except (ValueError, IndexError):
         import uuid
         return f"PROD-{uuid.uuid4().hex[:5].upper()}"
