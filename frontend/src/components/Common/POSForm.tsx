@@ -134,9 +134,23 @@ export default function POSForm({ location }: POSFormProps) {
     }
 
     // 3. Enviamos la petición al servicio de ventas
-    await SalesService.createPosSale({ requestBody: salePayload })
+    const response = await SalesService.createPosSale({ requestBody: salePayload })
 
     setMessage({ type: "success", text: "¡Venta procesada con éxito! El inventario ha sido descontado." })
+  
+    // 4. ABRIR EL TICKET: Si el backend nos regresa el ID de la venta, mandamos a imprimir
+    if (response && response.id) {
+        // Construimos la ruta apuntando a la carpeta de estáticos de tu backend
+        // Ajusta la URL base (http://localhost:8000 o tu variable de entorno) según tu configuración
+        const backendUrl = import.meta.env.VITE_API_URL || "http://localhost:8000"
+        const ticketUrl = `${backendUrl}/static/tickets/ticket_${response.id}.pdf`
+        
+        setTimeout(()=>{
+            // Abre el PDF en una pestaña nueva limpia lista para mandar a la ticketera/impresora
+            window.open(ticketUrl, "_blank")
+        }, 2000)
+        
+    }
     setCart([]) // Vaciamos el carrito tras el cobro exitoso
   } catch (err: any) {
     console.error("Error al procesar venta en el POS:", err)

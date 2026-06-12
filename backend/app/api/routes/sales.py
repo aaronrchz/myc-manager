@@ -1,14 +1,15 @@
 from typing import Any
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, BackgroundTasks
 from app.api.deps import SessionDep, CurrentUser, check_permissions
 from app.schemas import POSSaleCreate
 from app.models import SalePublic
 from app.crud import process_pos_sale
 from app.errors import InsufficientStockError 
+from app.services.ticket_generation import generate_sale_ticket_pdf
 router = APIRouter(prefix="/sales", tags=["sales"])
 
 @router.post("/", response_model=SalePublic, status_code=status.HTTP_201_CREATED)
-def create_pos_sale(*, session: SessionDep, current_user: CurrentUser, sale_in: POSSaleCreate) -> Any:
+def create_pos_sale(*, session: SessionDep, current_user: CurrentUser, sale_in: POSSaleCreate, background_tasks: BackgroundTasks) -> Any:
     """Procesa un carrito de ventas traduciendo errores de dominio a respuestas HTTP."""
     if not current_user.is_superuser and check_permissions("Registrar ventas") is None:
         raise HTTPException(
@@ -18,6 +19,8 @@ def create_pos_sale(*, session: SessionDep, current_user: CurrentUser, sale_in: 
         
     try:
         sale = process_pos_sale(session=session, sale_data=sale_in, current_user_id=current_user.id)
+
+        background_tasks.add_task(generate_sale_ticket_pdf, sale_id=sale.id, session=session)
         return sale
     except InsufficientStockError as ise:
         raise HTTPException(
